@@ -1,0 +1,65 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Valores por defecto; main.tsx los sobreescribe en runtime desde gym.config.ts
+   para que el color de marca sea dinamico (multi-tenant) sin recompilar. */
+:root {
+  --brand-primary: #1e4feb;
+  --brand-navy: #0b1f4d;
+  --bg-dark-sidebar: #0a0a0f;
+  /* Tinte navy sutil en vez de blanco plano generico -- el mismo espiritu
+     de marca que el hero de la portada, solo mucho mas claro para no pelear
+     con el contenido financiero/tablas. Configurable en vivo en Ajustes. */
+  --bg-light-workspace: #eef2fb;
+  --risk-green: #10b981;
+  --risk-yellow: #f59e0b;
+  --risk-red: #ef4444;
+}
+
+@keyframes risk-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+}
+
+.risk-pulse {
+  animation: risk-pulse 2s ease-in-out infinite;
+}
+
+body {
+  background-color: var(--bg-light-workspace);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--brand-primary)] focus:outline-none;
+  }
+
+  /** Tarjeta clicable: leve elevacion + translado al hover, para dar affordance
+      visual sin depender de Framer Motion (usado en cards que navegan o abren modales). */
+  .card-interactive {
+    @apply cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md;
+  }
+}
+
+/* Patron de puntos sutil usado como textura de fondo decorativa en los heroes
+   (muy baja opacidad, puramente CSS, sin imagenes externas). */
+.dot-grid {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Blobs decorativos grandes con blur, para heroes "interesantes" sin recurrir
+   a ilustraciones de terceros. Se posicionan con utilidades de Tailwind
+   (absolute + inset) desde el componente que los usa. */
+.hero-blob {
+  border-radius: 9999px;
+  filter: blur(60px);
+  pointer-events: none;
+}

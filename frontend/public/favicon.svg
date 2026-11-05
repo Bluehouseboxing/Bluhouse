@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" fill="#ffffff"/>
+  <path d="M32 4 L58 17 V43 L32 60 L6 43 V17 Z" stroke="#0B1F4D" stroke-width="3" stroke-linejoin="round" fill="none"/>
+  <path d="M32 16 L48 26 L32 36 L16 26 Z" stroke="#0B1F4D" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <line x1="16" y1="26" x2="48" y2="26" stroke="#0B1F4D" stroke-width="1.2" opacity="0.6"/>
+  <text x="32" y="51" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="14" fill="#0B1F4D">BHB</text>
+</svg>
