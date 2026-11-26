@@ -1,0 +1,4 @@
+Big Shoulders — Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+Licensed under the SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+Los archivos BigShoulders-{700,800}.woff2 son instancias estáticas del tipo variable original (subconjunto latino,
+traslapes de contorno eliminados con fontTools/skia-pathops). Mismo nombre de familia, sin cambios de diseño.

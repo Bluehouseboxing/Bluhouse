@@ -16,7 +16,9 @@ npm run build && npm start   # build de producción
 ## Despliegue (Vercel)
 
 1. Importa el repo en Vercel y fija **Root Directory = `web`**.
-2. Variable de entorno: `NEXT_PUBLIC_SITE_URL=https://tu-dominio.com` (canonical, sitemap, Open Graph, JSON-LD).
+2. Variables de entorno: `NEXT_PUBLIC_SITE_URL=https://tu-dominio.com` (canonical, sitemap, Open Graph, JSON-LD) y
+   `API_URL=https://tu-api.up.railway.app` (precios, horarios y formulario; solo servidor. Si no responde, el sitio usa
+   los precios de `src/lib/site.ts` y muestra el aviso de horarios por WhatsApp).
 3. Conecta el dominio. El sitemap queda en `/sitemap.xml` y el robots en `/robots.txt`.
 
 ## Dónde editar contenido

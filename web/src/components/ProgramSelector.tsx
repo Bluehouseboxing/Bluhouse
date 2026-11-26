@@ -8,9 +8,7 @@ type Who = "adulto" | "kid";
 type Goal = "boxeo" | "fuerza" | "ambos";
 type When = "am" | "cualquiera";
 
-const byId = (id: string) => PROGRAMS.find((p) => p.id === id) as Program;
-
-function recommend(who: Who, goal: Goal | null, when: When | null): { program: Program; why: string } {
+function recommend(byId: (id: string) => Program, who: Who, goal: Goal | null, when: When | null): { program: Program; why: string } {
   if (who === "kid") return { program: byId("kids"), why: "Es el programa pensado para niños y niñas de 6 a 12 años." };
   if (goal === "fuerza") return { program: byId("bets"), why: "BETS es preparación física dirigida e inteligente: fuerza y resistencia con método." };
   if (goal === "ambos")
@@ -32,7 +30,8 @@ function Option({ children, onClick }: { children: React.ReactNode; onClick: () 
   );
 }
 
-export default function ProgramSelector() {
+export default function ProgramSelector({ programs = PROGRAMS }: { programs?: Program[] }) {
+  const byId = (id: string) => programs.find((p) => p.id === id) as Program;
   const [step, setStep] = useState(0);
   const [who, setWho] = useState<Who>("adulto");
   const [goal, setGoal] = useState<Goal | null>(null);
@@ -56,7 +55,7 @@ export default function ProgramSelector() {
     setWho("adulto");
   };
 
-  const result = step === 3 ? recommend(who, goal, when) : null;
+  const result = step === 3 ? recommend(byId, who, goal, when) : null;
 
   return (
     <div className="mx-auto max-w-2xl border-2 border-white bg-paper p-6 shadow-[10px_10px_0_0_var(--color-cyan)] sm:p-9">

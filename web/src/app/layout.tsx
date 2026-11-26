@@ -1,18 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Big_Shoulders } from "next/font/google";
+import { Archivo } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import JsonLd from "@/components/JsonLd";
-import { INSTAGRAM_URL, PROGRAMS, SITE } from "@/lib/site";
+import { INSTAGRAM_URL, SITE, type Program } from "@/lib/site";
+import { getCatalog } from "@/lib/catalog";
 
 // Titulares: Big Shoulders (rótulo industrial de cartelera). Texto: Archivo.
-const display = Big_Shoulders({
-  subsets: ["latin"],
-  weight: ["700", "800", "900"],
+// Big Shoulders (OFL) como fuentes estáticas (src/app/fonts). El peso 900 ("Black") tiene los contadores de M, N, U y A
+// reducidos a ranuras casi cerradas: en titulares gigantes se leía como letras "cortadas" por dentro. Se sirve la
+// instancia ExtraBold (800) también como 900, así todo `font-black` del sitio conserva la fuerza del cartel pero con
+// las letras abiertas y legibles. Estáticas (no variables) para que ningún navegador tenga que interpolar ejes.
+const display = localFont({
+  src: [
+    { path: "./fonts/BigShoulders-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/BigShoulders-800.woff2", weight: "800 900", style: "normal" },
+  ],
   variable: "--font-bs",
   display: "swap",
+  fallback: ["Arial Narrow", "Impact", "sans-serif"],
 });
 const body = Archivo({
   subsets: ["latin"],
@@ -50,7 +59,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const gymJsonLd = {
+function buildGymJsonLd(programs: Program[]) {
+  return {
   "@context": "https://schema.org",
   "@type": "ExerciseGym",
   "@id": `${SITE.url}/#gym`,
@@ -79,16 +89,18 @@ const gymJsonLd = {
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Programas de entrenamiento",
-    itemListElement: PROGRAMS.map((p) => ({
+    itemListElement: programs.map((p) => ({
       "@type": "Offer",
       price: p.price,
       priceCurrency: "COP",
       itemOffered: { "@type": "Service", name: `${p.name} — ${p.focus}` },
     })),
   },
-};
+  };
+}
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { programs } = await getCatalog();
   return (
     <html lang="es-CO" className={`${display.variable} ${body.variable}`}>
       <body>
@@ -102,7 +114,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="contenido" tabIndex={-1} className="outline-none">{children}</main>
         <Footer />
         <aside aria-label="Contacto rápido"><FloatingWhatsApp /></aside>
-        <JsonLd data={gymJsonLd} />
+        <JsonLd data={buildGymJsonLd(programs)} />
       </body>
     </html>
   );

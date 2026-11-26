@@ -5,7 +5,8 @@ import PageHeader from "@/components/PageHeader";
 import VideoLoop from "@/components/VideoLoop";
 import CtaBand from "@/components/CtaBand";
 import JsonLd from "@/components/JsonLd";
-import { PROGRAMS, SITE, cop, waLink } from "@/lib/site";
+import { SITE, cop, waLink } from "@/lib/site";
+import { getCatalog } from "@/lib/catalog";
 
 export const metadata: Metadata = pageMeta({
   title: "BETS: preparación física en Engativá, Bogotá",
@@ -20,9 +21,10 @@ const PILLARS = [
   { t: "Inteligente", d: "Metodología enfocada en tu progreso individual y en resultados." },
 ];
 
-export default function BetsPage() {
-  const bets = PROGRAMS.find((p) => p.id === "bets")!;
-  const emerald = PROGRAMS.find((p) => p.id === "emerald-full")!;
+export default async function BetsPage() {
+  const { programs } = await getCatalog();
+  const bets = programs.find((p) => p.id === "bets")!;
+  const emerald = programs.find((p) => p.id === "emerald-full")!;
   return (
     <>
       <PageHeader

@@ -4,7 +4,9 @@ import { SITE } from "@/lib/site";
 const LAST_UPDATE = "2026-11-26"; // actualizar al cambiar el contenido de la ruta
 const ROUTES: { path: string; priority: number; changeFrequency: "weekly" | "monthly" }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
+  { path: "/horarios", priority: 0.9, changeFrequency: "weekly" },
   { path: "/precios", priority: 0.9, changeFrequency: "monthly" },
+  { path: "/privacidad", priority: 0.2, changeFrequency: "monthly" },
   { path: "/bets", priority: 0.8, changeFrequency: "monthly" },
   { path: "/boxeo-para-ninos", priority: 0.8, changeFrequency: "monthly" },
   { path: "/boxeo-engativa", priority: 0.8, changeFrequency: "monthly" },

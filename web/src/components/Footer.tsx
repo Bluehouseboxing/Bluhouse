@@ -31,11 +31,13 @@ export default function Footer() {
           <p className="font-display text-2xl font-black uppercase tracking-wider text-white">Explora</p>
           <ul className="mt-4 space-y-2 text-sm text-blue-100">
             <li><Link className="hover:text-cyan" href="/#programas">Programas</Link></li>
+            <li><Link className="hover:text-cyan" href="/horarios">Horarios</Link></li>
             <li><Link className="hover:text-cyan" href="/precios">Lista de precios</Link></li>
             <li><Link className="hover:text-cyan" href="/bets">BETS · Preparación física</Link></li>
             <li><Link className="hover:text-cyan" href="/boxeo-para-ninos">Boxeo para niños</Link></li>
             <li><Link className="hover:text-cyan" href="/boxeo-engativa">Boxeo en Engativá</Link></li>
             <li><Link className="hover:text-cyan" href="/herramientas/temporizador-de-boxeo">Temporizador de boxeo</Link></li>
+            <li><Link className="hover:text-cyan" href="/privacidad">Política de privacidad</Link></li>
           </ul>
         </div>
 

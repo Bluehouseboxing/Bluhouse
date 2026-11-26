@@ -4,6 +4,7 @@ import { pageMeta } from "@/lib/seo";
 import PageHeader from "@/components/PageHeader";
 import { PackTable, ProgramCards } from "@/components/Pricing";
 import CtaBand from "@/components/CtaBand";
+import { getCatalog } from "@/lib/catalog";
 
 export const metadata: Metadata = pageMeta({
   title: "Precios de clases de boxeo en Bogotá",
@@ -12,7 +13,8 @@ export const metadata: Metadata = pageMeta({
   path: "/precios",
 });
 
-export default function PreciosPage() {
+export default async function PreciosPage() {
+  const { programs, packs } = await getCatalog();
   return (
     <>
       <PageHeader
@@ -22,10 +24,10 @@ export default function PreciosPage() {
       />
       <section className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6">
         <h2 className="font-display mb-6 text-5xl font-black uppercase leading-none text-navy">Programas</h2>
-        <ProgramCards />
+        <ProgramCards programs={programs} />
 
         <h2 className="font-display mb-6 mt-20 text-5xl font-black uppercase leading-none text-navy">Entrenamientos</h2>
-        <PackTable />
+        <PackTable packs={packs} />
         <p className="mt-8 text-body">
           ¿No sabes cuál elegir? Haz el{" "}
           <Link className="font-bold text-navy underline decoration-royal underline-offset-4" href="/#encuentra-tu-programa">

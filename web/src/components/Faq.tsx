@@ -2,11 +2,13 @@ import { Plus } from "lucide-react";
 import JsonLd from "./JsonLd";
 import { FAQ } from "@/lib/site";
 
-export default function Faq({ withSchema = false }: { withSchema?: boolean }) {
+type FaqItem = { readonly q: string; readonly a: string };
+
+export default function Faq({ withSchema = false, items = FAQ }: { withSchema?: boolean; items?: readonly FaqItem[] }) {
   return (
     <>
       <div className="border-t-2 border-navy">
-        {FAQ.map((item) => (
+        {items.map((item) => (
           <details key={item.q} className="group border-b-2 border-navy">
             <summary className="flex min-h-14 items-center justify-between gap-4 py-4 font-display text-2xl font-black uppercase leading-tight text-navy">
               {item.q}
@@ -21,7 +23,7 @@ export default function Faq({ withSchema = false }: { withSchema?: boolean }) {
           data={{
             "@context": "https://schema.org",
             "@type": "FAQPage",
-            mainEntity: FAQ.map((f) => ({
+            mainEntity: items.map((f) => ({
               "@type": "Question",
               name: f.q,
               acceptedAnswer: { "@type": "Answer", text: f.a },

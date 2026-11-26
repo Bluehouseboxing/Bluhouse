@@ -1,5 +1,5 @@
 import { Baby, Dumbbell, MessageCircle, Swords } from "lucide-react";
-import { PACKS, PROGRAMS, cop, waLink, type Program } from "@/lib/site";
+import { PACKS, PROGRAMS, cop, waLink, type Pack, type Program } from "@/lib/site";
 
 function ProgramIcon({ goal }: { goal: Program["goal"] }) {
   const common = { size: 28, strokeWidth: 1.75, "aria-hidden": true } as const;
@@ -9,10 +9,10 @@ function ProgramIcon({ goal }: { goal: Program["goal"] }) {
 }
 
 // La cartelera: una fila por programa, como en el póster de precios del club.
-export function ProgramCards() {
+export function ProgramCards({ programs = PROGRAMS }: { programs?: Program[] }) {
   return (
     <ul className="flex flex-col gap-3">
-      {PROGRAMS.map((p) => (
+      {programs.map((p) => (
         <li key={p.id} className="reveal flex flex-col overflow-hidden border-2 border-navy bg-white md:flex-row">
           <div
             className={`on-dark flex flex-1 items-center gap-5 px-5 py-5 text-white sm:px-7 md:pr-14 md:[clip-path:polygon(0_0,100%_0,calc(100%-30px)_100%,0_100%)] ${
@@ -48,10 +48,10 @@ export function ProgramCards() {
 }
 
 // El bono de entrenamientos como boletos de entrada.
-export function PackTable() {
+export function PackTable({ packs = PACKS }: { packs?: Pack[] }) {
   return (
     <ul className="grid grid-cols-2 gap-5 md:grid-cols-4">
-      {PACKS.map((pk) => (
+      {packs.map((pk) => (
         <li key={pk.sessions} className="reveal stub px-4 py-6 text-center">
           <p className="font-display text-8xl font-black leading-[0.8] text-navy">{pk.sessions}</p>
           <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-body">

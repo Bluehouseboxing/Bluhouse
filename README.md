@@ -61,7 +61,8 @@ cd whatsapp-engine && npm test
 
 ## Variables de entorno clave
 
-- `web`: `NEXT_PUBLIC_SITE_URL` (obligatoria en producción: el build falla sin ella).
+- `web`: `NEXT_PUBLIC_SITE_URL` (obligatoria en producción: el build falla sin ella) y `API_URL` (URL de la API; precios,
+  horarios y formulario de clase de prueba; sin ella el sitio usa el contenido estático).
 - `frontend`: `VITE_API_URL`; `VITE_DEMO_MODE` solo `true` en desarrollo (por defecto apagado: la UI nunca inventa datos).
 - `backend`: `SECRET_KEY`, `DATABASE_URL`, `WHATSAPP_INTERNAL_WEBHOOK_SECRET`, `CORS_ORIGINS`,
   `TRUST_PROXY_HEADERS=true` en Railway solo tras verificar qué cabecera `X-Forwarded-For` agrega su proxy

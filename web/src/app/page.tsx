@@ -10,7 +10,9 @@ import { PackTable, ProgramCards } from "@/components/Pricing";
 import ProgramSelector from "@/components/ProgramSelector";
 import Faq from "@/components/Faq";
 import CtaBand from "@/components/CtaBand";
-import { ADDRESS_LINE, INSTAGRAM_URL, MAPS_URL, PHILOSOPHY, SITE, TEAM, waLink } from "@/lib/site";
+import TrialBand from "@/components/TrialBand";
+import { getCatalog } from "@/lib/catalog";
+import { ADDRESS_LINE, INSTAGRAM_URL, MAPS_URL, PHILOSOPHY, SITE, TEAM, buildFaq, waLink } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: "Blue House Boxing | Club de boxeo premium en Engativá, Bogotá",
@@ -26,7 +28,8 @@ const TAPE = [
   { program: "Emerald Full", boxeo: true, fisica: true },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const { programs, packs } = await getCatalog();
   // El póster del hero es el LCP: se pide de inmediato y con prioridad alta.
   preload("/media/hero-poster.webp", { as: "image", fetchPriority: "high" });
 
@@ -87,13 +90,13 @@ export default function Home() {
           title="Elige cómo quieres entrenar"
           intro="Boxeo, preparación física o ambos. Un programa para cada objetivo, con la misma exigencia y el mismo acompañamiento."
         />
-        <ProgramCards />
+        <ProgramCards programs={programs} />
 
         <div className="mt-20">
           <h3 className="font-display mb-6 text-4xl font-black uppercase leading-none text-navy sm:text-5xl">
             ¿Prefieres ir a tu ritmo? <span className="text-royal">Entrenamientos sueltos</span>
           </h3>
-          <PackTable />
+          <PackTable packs={packs} />
           <p className="mt-6 text-sm text-body">Precios en pesos colombianos. Escríbenos por WhatsApp para confirmar horarios y cupos.</p>
         </div>
       </section>
@@ -109,7 +112,7 @@ export default function Home() {
             title="3 preguntas, 1 recomendación"
             intro="Cuéntanos qué buscas y te decimos por dónde empezar. Sin registros ni formularios."
           />
-          <ProgramSelector />
+          <ProgramSelector programs={programs} />
         </div>
       </section>
 
@@ -287,9 +290,10 @@ export default function Home() {
       {/* ───────── FAQ ───────── */}
       <section className="mx-auto max-w-3xl px-4 pb-24 pt-10 sm:px-6">
         <SectionHeading eyebrow="Preguntas frecuentes" title="Lo que todos preguntan" />
-        <Faq withSchema />
+        <Faq withSchema items={buildFaq(programs, packs)} />
       </section>
 
+      <TrialBand />
       <CtaBand />
     </>
   );

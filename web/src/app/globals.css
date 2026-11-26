@@ -52,6 +52,9 @@ body {
   .font-display {
     font-family: var(--font-display);
     letter-spacing: 0.005em;
+    /* Titulares enormes: se evita que el motor sintetice negrita o aplique ajustes que deformen los contornos. */
+    font-synthesis: none;
+    text-rendering: geometricPrecision;
   }
 
   /* Etiqueta de sección: "// PROGRAMAS". No numera nada: solo nombra. */

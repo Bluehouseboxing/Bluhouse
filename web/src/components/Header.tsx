@@ -6,6 +6,7 @@ import { SITE, waLink } from "@/lib/site";
 
 const NAV = [
   { href: "/#programas", label: "Programas" },
+  { href: "/horarios", label: "Horarios" },
   { href: "/precios", label: "Precios" },
   { href: "/bets", label: "BETS" },
   { href: "/boxeo-para-ninos", label: "Kids" },

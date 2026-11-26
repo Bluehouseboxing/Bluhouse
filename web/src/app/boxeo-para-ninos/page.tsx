@@ -5,7 +5,8 @@ import PageHeader from "@/components/PageHeader";
 import VideoLoop from "@/components/VideoLoop";
 import CtaBand from "@/components/CtaBand";
 import JsonLd from "@/components/JsonLd";
-import { PROGRAMS, SITE, cop, waLink } from "@/lib/site";
+import { SITE, cop, waLink } from "@/lib/site";
+import { getCatalog } from "@/lib/catalog";
 
 export const metadata: Metadata = pageMeta({
   title: "Boxeo para niños en Bogotá (6 a 12 años)",
@@ -20,8 +21,9 @@ const BENEFITS = [
   { t: "Confianza", d: "Cada avance suma seguridad dentro y fuera del ring." },
 ];
 
-export default function KidsPage() {
-  const kids = PROGRAMS.find((p) => p.id === "kids")!;
+export default async function KidsPage() {
+  const { programs } = await getCatalog();
+  const kids = programs.find((p) => p.id === "kids")!;
   return (
     <>
       <PageHeader

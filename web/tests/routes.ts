@@ -1,6 +1,8 @@
 export const ROUTES = [
   "/",
+  "/horarios",
   "/precios",
+  "/privacidad",
   "/bets",
   "/boxeo-para-ninos",
   "/boxeo-engativa",

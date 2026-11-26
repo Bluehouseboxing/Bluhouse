@@ -129,16 +129,18 @@ export const TEAM = [
   { name: "Alejandro Mosquera", role: "Entrenador profesional", note: "Cocreador del programa BETS." },
 ] as const;
 
-export const FAQ = [
+export function buildFaq(programs: Program[] = PROGRAMS, packs: Pack[] = PACKS) {
+  const prog = (id: string) => programs.find((p) => p.id === id)!;
+  return [
   {
     q: "¿Dónde queda Blue House Boxing?",
     a: `Estamos en ${ADDRESS_LINE}. Es un cuarto piso: sube y pregunta por Blue House.`,
   },
   {
     q: "¿Cuánto cuestan las clases de boxeo?",
-    a: `Puedes entrenar desde ${cop(PACKS[0].price)} por 1 entrenamiento. Los programas van desde ${cop(
-      PROGRAMS[4].price,
-    )} (Kids) y ${cop(PROGRAMS[3].price)} (BETS y Golden Gloves AM) hasta ${cop(PROGRAMS[0].price)} (Emerald Full).`,
+    a: `Puedes entrenar desde ${cop(Math.min(...packs.map((x) => x.price)))} por 1 entrenamiento. Los programas van desde ${cop(
+      prog("kids").price,
+    )} (Kids) y ${cop(prog("bets").price)} (BETS y Golden Gloves AM) hasta ${cop(prog("emerald-full").price)} (Emerald Full).`,
   },
   {
     q: "¿Qué diferencia hay entre Golden Gloves, Emerald Full y BETS?",
@@ -160,4 +162,7 @@ export const FAQ = [
     q: "¿Cómo me inscribo o agendo una clase?",
     a: `Escríbenos por WhatsApp al ${SITE.phoneDisplay}. Te confirmamos horarios y cupos disponibles.`,
   },
-] as const;
+  ] as const;
+}
+
+export const FAQ = buildFaq();
