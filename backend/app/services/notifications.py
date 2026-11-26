@@ -17,6 +17,7 @@ from app.models.user import StudentProfile, User
 from app.services.bookings import active_membership
 from app.services.classes import get_schedule_compliance
 
+PROGRAM_LABEL = {"BOX": "Box", "BETS": "BETS", "BOX_KIDS": "Box Kids"}
 EXPIRY_WARNING_DAYS = 5
 REMINDER_HOURS = 24
 
@@ -93,7 +94,7 @@ async def _admin_items(db: AsyncSession, tenant_id: uuid.UUID, now: datetime) ->
             overdue = entry["is_overdue"]
             items.append({
                 "id": f"schedule:{entry['program'].value}:{entry['deadline']}", "kind": "SCHEDULE", "created_at": now,
-                "title": f"Horario de {entry['program'].value} del proximo mes sin publicar",
+                "title": f"Horario de {PROGRAM_LABEL.get(entry['program'].value, entry['program'].value)} del proximo mes sin publicar",
                 "description": "El plazo ya vencio." if overdue else f"Quedan {entry['days_until_deadline']} dias para publicarlo.",
             })
     return items

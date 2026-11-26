@@ -136,3 +136,19 @@ async def test_bookings_me_avisa_si_cancelar_quema_el_credito(client, db):
     assert by_class[str(lejana.id)]["cancel_refunds_credit"] is True
     assert by_class[str(cercana.id)]["cancel_refunds_credit"] is False
     assert by_class[str(cercana.id)]["cancellation_window_hours"] == 3
+
+
+async def test_aviso_de_horario_usa_nombre_legible_del_programa(client, db, monkeypatch):
+    from app.models.enums import ProgramTrack
+    from app.services import notifications as svc
+
+    async def fake_compliance(db, *, tenant_id):
+        return [{"program": ProgramTrack.BOX_KIDS, "next_month_published": False, "sessions_published": 0, "deadline": date(2026, 11, 28), "days_until_deadline": 2, "is_overdue": False}]
+
+    monkeypatch.setattr(svc, "get_schedule_compliance", fake_compliance)
+    t = await make_tenant(db)
+    admin = await make_user(db, t, UserRole.SUPERADMIN)
+    await db.commit()
+    titles = [i["title"] for i in await _get(client, admin)]
+    assert "Horario de Box Kids del proximo mes sin publicar" in titles
+    assert not any("BOX_KIDS" in t for t in titles)
