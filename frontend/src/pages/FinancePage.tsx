@@ -11,13 +11,18 @@ import LoadError from '../components/ui/LoadError'
 import { useResource } from '../hooks/useResource'
 import { api } from '../lib/api'
 import { DEMO_MODE, withDemoFallback } from '../lib/demoMode'
+import { financeSummaryToPesos } from '../lib/apiTypes'
 import { downloadCsv } from '../lib/exportCsv'
 import { DEMO_FINANCE, type DemoFinanceSummary, type DemoVoucher } from '../lib/demoData'
 
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })
 
 async function fetchFinanceSummary(): Promise<DemoFinanceSummary> {
-  return withDemoFallback(() => api.get<DemoFinanceSummary>('/finance/summary'), DEMO_FINANCE)
+  // En modo real la API entrega centavos de COP: se convierte a pesos aqui, una sola vez.
+  return withDemoFallback(
+    async () => financeSummaryToPesos(await api.get<DemoFinanceSummary>('/finance/summary')),
+    DEMO_FINANCE,
+  )
 }
 
 export default function FinancePage() {

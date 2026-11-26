@@ -7,6 +7,8 @@ import Modal from '../components/ui/Modal'
 import { useToast } from '../components/ui/Toast'
 import gymConfig from '../config/gym.config'
 import { api, ApiError } from '../lib/api'
+import { DEMO_MODE } from '../lib/demoMode'
+import LoadError from '../components/ui/LoadError'
 import { ROLE_LABEL_ES, DEMO_MEMBERSHIP_PLANS, formatPlanPriceCOP, type DemoMembershipPlan } from '../lib/demoData'
 import type { Role } from '../hooks/useAuth'
 
@@ -32,6 +34,8 @@ const fadeUp = {
 // necesitamos saber si el backend respondio de verdad para decidir si guardar
 // cambios de verdad (PATCH/POST) o solo en vista previa local.
 async function loadMembershipPlans(): Promise<{ plans: DemoMembershipPlan[]; isReal: boolean }> {
+  // Modo real: nunca se cae a paquetes de ejemplo (el dueño creeria que edita precios de verdad).
+  if (!DEMO_MODE) return { plans: await api.get<DemoMembershipPlan[]>('/membership-plans'), isReal: true }
   try {
     const plans = await Promise.race([
       api.get<DemoMembershipPlan[]>('/membership-plans'),
@@ -118,12 +122,25 @@ export default function SettingsPage() {
   const [createForm, setCreateForm] = useState<PlanFormState>(EMPTY_PLAN_FORM)
   const [savingPlan, setSavingPlan] = useState(false)
 
+  const [plansError, setPlansError] = useState<Error | null>(null)
+  const [plansAttempt, setPlansAttempt] = useState(0)
+
   useEffect(() => {
-    loadMembershipPlans().then(({ plans, isReal }) => {
-      setPlans(plans)
-      setIsRealBackend(isReal)
-    })
-  }, [])
+    let stale = false
+    setPlansError(null)
+    loadMembershipPlans()
+      .then(({ plans, isReal }) => {
+        if (stale) return
+        setPlans(plans)
+        setIsRealBackend(isReal)
+      })
+      .catch((err: unknown) => {
+        if (!stale) setPlansError(err instanceof Error ? err : new Error(String(err)))
+      })
+    return () => {
+      stale = true
+    }
+  }, [plansAttempt])
 
   function openEditPlan(plan: DemoMembershipPlan) {
     setEditingPlan(plan)
@@ -415,7 +432,9 @@ export default function SettingsPage() {
               </p>
             )}
 
-            {plans === null ? (
+            {plansError && plans === null ? (
+              <LoadError what="los paquetes" error={plansError} onRetry={() => setPlansAttempt((n) => n + 1)} />
+            ) : plans === null ? (
               <p className="text-sm text-slate-400">Cargando paquetes...</p>
             ) : (
               <div className="divide-y divide-slate-100">

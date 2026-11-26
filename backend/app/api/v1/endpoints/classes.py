@@ -17,6 +17,8 @@ from app.schemas.classes import (
     GenerateSessionsResponse,
     ScheduleComplianceEntry,
 )
+from app.schemas.me import RosterEntry
+from app.services.me import class_roster
 from app.services.classes import (
     create_class_session,
     create_class_template,
@@ -138,3 +140,15 @@ async def generate_sessions_route(
         db, tenant_id=current_user.tenant_id, weeks_ahead=body.weeks_ahead, actor_user_id=current_user.id
     )
     return GenerateSessionsResponse(created_count=created, skipped_existing_count=skipped)
+
+
+@router.get("/{class_id}/roster", response_model=list[RosterEntry])
+async def get_class_roster(
+    class_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: CurrentUser = Depends(require_roles(UserRole.SUPERADMIN, UserRole.COACH)),
+) -> list[RosterEntry]:
+    rows = await class_roster(
+        db, tenant_id=current_user.tenant_id, class_id=class_id, viewer_id=current_user.id, viewer_role=current_user.role
+    )
+    return [RosterEntry(**row) for row in rows]

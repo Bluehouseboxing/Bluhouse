@@ -7,9 +7,20 @@ from app.core.rate_limit import client_ip
 from app.core.security import CurrentUser, UserRole, get_current_user, require_roles
 from app.db.session import get_db
 from app.schemas.bookings import BookingResponse, ReserveClassRequest
+from app.schemas.me import MyBooking
+from app.services.me import my_upcoming_bookings
 from app.services.bookings import cancel_booking, check_in, reserve_class
 
 router = APIRouter()
+
+
+@router.get("/me", response_model=list[MyBooking])
+async def my_bookings(
+    db: AsyncSession = Depends(get_db),
+    current_user: CurrentUser = Depends(require_roles(UserRole.STUDENT)),
+) -> list[MyBooking]:
+    rows = await my_upcoming_bookings(db, tenant_id=current_user.tenant_id, student_id=current_user.id)
+    return [MyBooking(**row) for row in rows]
 
 
 @router.post("", response_model=BookingResponse)

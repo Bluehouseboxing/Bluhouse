@@ -47,9 +47,14 @@ Lo ya corregido está cubierto por pruebas automáticas. Esto es lo que **falta*
 - **Hecho:** `useResource` + `LoadError` (carga / error / reintento) en Inicio, Alumnos, CRM, Reservas, Clases, Eventos,
   Finanzas, Auditoría, WhatsApp y Registro. Una API caída ya no se ve como “no hay alumnos”.
 - **Hecho:** en modo real no se fabrican datos: campanita vacía, roster y boletas vacíos, calificaciones ocultas.
-- **Falta conectar (hoy muestran “en construcción” en modo real):** paneles de Coach, Alumno y Socio (agenda del coach,
-  asistencias, rentabilidad), `ProfilePage` y `SettingsPage` (aún leen `DEMO_*`), notificaciones, boletas de eventos,
-  roster por clase. Cada uno necesita su endpoint (`GET /bookings/me`, `/classes/{id}/roster`, `/notifications`, ...).
+- **Hecho (paneles reales):** Alumno (`GET /students/me`, `/bookings/me`), Coach (`GET /coaches/me`, clases propias,
+  roster + check-in real con `GET /classes/{id}/roster` y `POST /bookings/{id}/check-in`), Socio (`/finance/summary`),
+  Perfil y Configuración sin datos de ejemplo. Corregido de paso: el ERP mostraba el dinero **×100** (la API entrega
+  centavos; ahora se convierte una vez en `lib/apiTypes.ts`).
+- **Falta:** notificaciones (hoy la campana queda vacía), boletas de eventos (`TicketsModal` vacío en modo real),
+  calificaciones de clase, ranking de constancia, historial de asistencia del alumno, reservar desde la lista de clases
+  (hoy `/reservas` pide el id de la clase), cancelar reserva desde el panel del alumno, `GET /students/{id}` con
+  detalle y contacto de emergencia en el modal de Alumnos.
 - Por borrar cuando lo anterior esté conectado: `lib/demoData.ts` (mover los tipos a `types/`) y `withDemoFallback`.
 - Corregido: demo apagado por defecto, aprobación de pagos con confirmación real, sesión expirada, rutas con carga
   diferida, marca oficial, login accesible, service worker network-first.

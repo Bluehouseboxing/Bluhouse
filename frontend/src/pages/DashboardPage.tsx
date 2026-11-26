@@ -33,7 +33,10 @@ import Avatar from '../components/ui/Avatar'
 import StarRating from '../components/ui/StarRating'
 import Skeleton, { SkeletonCard, SkeletonRow } from '../components/ui/Skeleton'
 import LoadError from '../components/ui/LoadError'
-import NotConnected from '../components/ui/NotConnected'
+import { dashboardToPesos } from '../lib/apiTypes'
+import StudentHome from './dashboards/StudentHome'
+import CoachHome from './dashboards/CoachHome'
+import PartnerHome from './dashboards/PartnerHome'
 import { useResource } from '../hooks/useResource'
 import ClassRosterModal from '../components/class/ClassRosterModal'
 import { api } from '../lib/api'
@@ -66,7 +69,7 @@ const currencyFormatter = new Intl.NumberFormat('es-CO', {
 })
 
 async function fetchDashboardKpis(): Promise<DemoDashboard> {
-  return withDemoFallback(() => api.get<DemoDashboard>('/dashboard/summary'), DEMO_DASHBOARD)
+  return withDemoFallback(async () => dashboardToPesos(await api.get<DemoDashboard>('/dashboard/summary')), DEMO_DASHBOARD)
 }
 
 async function fetchCriticalStudents(): Promise<DemoStudent[]> {
@@ -929,18 +932,12 @@ export default function DashboardPage() {
     )
   }
 
-  if (!DEMO_MODE && user.role !== 'SUPERADMIN') {
-    // Estos paneles dependen de endpoints que aun no existen (agenda del coach, asistencias
-    // del alumno, rentabilidad del socio). Sin datos de ejemplo en modo real.
-    return (
-      <div>
-        <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Inicio</h1>
-        <NotConnected
-          title="Tu panel esta en construccion"
-          detail="Esta vista se conecta a la API en la siguiente fase. Mientras tanto usa el menu lateral: las secciones disponibles muestran datos reales."
-        />
-      </div>
-    )
+  // Modo real: paneles conectados a la API (sin datos de ejemplo).
+  if (!DEMO_MODE) {
+    const firstName = user.full_name.split(' ')[0]
+    if (user.role === 'STUDENT') return <StudentHome firstName={firstName} />
+    if (user.role === 'COACH') return <CoachHome userId={user.id} firstName={firstName} />
+    if (user.role === 'PARTNER') return <PartnerHome fullName={user.full_name} />
   }
 
   if (user.role === 'COACH') {

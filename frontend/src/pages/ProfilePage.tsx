@@ -9,6 +9,8 @@ import Modal from '../components/ui/Modal'
 import StarRating from '../components/ui/StarRating'
 import { useToast } from '../components/ui/Toast'
 import { useAuth } from '../hooks/useAuth'
+import { DEMO_MODE } from '../lib/demoMode'
+import RealProfilePage from './dashboards/RealProfilePage'
 import {
   DEMO_STUDENTS,
   DEMO_COACHES,
@@ -23,7 +25,7 @@ import {
 
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })
 
-export default function ProfilePage() {
+function DemoProfilePage() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const { showToast } = useToast()
@@ -283,4 +285,9 @@ export default function ProfilePage() {
       </Modal>
     </div>
   )
+}
+
+export default function ProfilePage() {
+  // Modo real: perfil con datos de la cuenta y de la API; el de ejemplo solo con VITE_DEMO_MODE=true.
+  return DEMO_MODE ? <DemoProfilePage /> : <RealProfilePage />
 }
