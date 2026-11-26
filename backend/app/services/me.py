@@ -30,6 +30,7 @@ async def my_upcoming_bookings(db: AsyncSession, *, tenant_id: uuid.UUID, studen
             .order_by(ClassSession.starts_at)
         )
     ).all()
+    now = datetime.now(timezone.utc)
     return [
         {
             "id": str(b.id),
@@ -38,6 +39,10 @@ async def my_upcoming_bookings(db: AsyncSession, *, tenant_id: uuid.UUID, studen
             "starts_at": c.starts_at,
             "status": b.status.value,
             "coach_name": coach_name,
+            # Misma regla que cancel_booking: dentro de la ventana, un cupo confirmado pierde el credito.
+            "cancel_refunds_credit": b.status != BookingStatus.CONFIRMED
+            or (c.starts_at - now).total_seconds() / 3600 >= c.cancellation_window_hours,
+            "cancellation_window_hours": c.cancellation_window_hours,
         }
         for b, c, coach_name in rows
     ]

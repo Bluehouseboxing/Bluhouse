@@ -11,6 +11,7 @@ from app.api.v1.endpoints import (
     events,
     finance,
     membership_plans,
+    notifications,
     onboarding,
     students,
     whatsapp,
@@ -30,3 +31,4 @@ api_router.include_router(whatsapp.router, prefix="/whatsapp", tags=["whatsapp"]
 api_router.include_router(students.router, prefix="/students", tags=["students"])
 api_router.include_router(audit.router, prefix="/audit-logs", tags=["audit"])
 api_router.include_router(coaches.router, prefix="/coaches", tags=["coaches"])
+api_router.include_router(notifications.router, prefix="/notifications", tags=["notifications"])

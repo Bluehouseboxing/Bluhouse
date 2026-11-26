@@ -1,13 +1,25 @@
 import { DEMO_MODE } from '../../lib/demoMode'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bell, BellOff, Banknote, AlertTriangle, UserPlus, CalendarClock, Star, Dumbbell, Clock3 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { DEMO_NOTIFICATIONS } from '../../lib/demoData'
 import type { DemoNotification } from '../../lib/demoData'
 import { useAuth } from '../../hooks/useAuth'
+import { useResource } from '../../hooks/useResource'
+import { api } from '../../lib/api'
+import type { ApiNotification } from '../../lib/apiTypes'
 import IconChip from './IconChip'
 import type { IconChipColor } from './IconChip'
+
+function readStored(key: string): Set<string> {
+  try {
+    const raw = localStorage.getItem(key)
+    return new Set(raw ? (JSON.parse(raw) as string[]) : [])
+  } catch {
+    return new Set()
+  }
+}
 
 /** Icono + color de IconChip segun el tipo de notificacion. */
 const KIND_META: Record<DemoNotification['kind'], { icon: LucideIcon; color: IconChipColor }> = {
@@ -48,12 +60,30 @@ export default function NotificationBell() {
   // Filtrado por audience: cada rol solo ve lo que le corresponde (un alumno
   // no debe ver pagos/leads/riesgo de otros alumnos). Recalcula si el rol
   // cambia en caliente (DemoRoleSwitcher cambia de usuario sin recargar).
-  const [notifications, setNotifications] = useState<DemoNotification[]>([])
+  // Modo real: avisos derivados por la API (GET /notifications). "Leido" es por navegador (localStorage).
+  const loadReal = useCallback(() => api.get<ApiNotification[]>('/notifications'), [])
+  const real = useResource(loadReal, !DEMO_MODE && !!user)
+  const { reload } = real
+  const storageKey = `bh:notif-read:${user?.id ?? 'anon'}`
+  const [readIds, setReadIds] = useState<Set<string>>(() => readStored(storageKey))
+  useEffect(() => setReadIds(readStored(storageKey)), [storageKey])
+
+  // Se refresca al abrir la app y cada minuto (sin parpadeo: los datos previos se conservan).
   useEffect(() => {
-    // Sin API de notificaciones todavia: en modo real la campana queda vacia (nada inventado).
+    if (DEMO_MODE) return
+    const id = window.setInterval(reload, 60_000)
+    return () => window.clearInterval(id)
+  }, [reload])
+
+  const [demoNotifications, setDemoNotifications] = useState<DemoNotification[]>([])
+  useEffect(() => {
     if (!DEMO_MODE) return
-    setNotifications(DEMO_NOTIFICATIONS.filter((n) => !user || n.audience.includes(user.role)))
+    setDemoNotifications(DEMO_NOTIFICATIONS.filter((n) => !user || n.audience.includes(user.role)))
   }, [user?.role])
+
+  const notifications: DemoNotification[] = DEMO_MODE
+    ? demoNotifications
+    : (real.data ?? []).map((n) => ({ ...n, read: readIds.has(n.id), audience: [] }))
 
   const unreadCount = notifications.filter((n) => !n.read).length
   const sorted = [...notifications].sort(
@@ -73,7 +103,17 @@ export default function NotificationBell() {
   }, [open])
 
   function markAllAsRead() {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+    if (DEMO_MODE) {
+      setDemoNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+      return
+    }
+    const next = new Set([...readIds, ...notifications.map((n) => n.id)])
+    setReadIds(next)
+    try {
+      localStorage.setItem(storageKey, JSON.stringify([...next].slice(-200)))
+    } catch {
+      /* sin almacenamiento (modo privado): se queda en memoria */
+    }
   }
 
   return (
@@ -115,7 +155,14 @@ export default function NotificationBell() {
             </div>
 
             <div className="max-h-96 overflow-y-auto">
-              {sorted.length === 0 ? (
+              {real.error && !real.data && !DEMO_MODE ? (
+                <div role="alert" className="px-4 py-8 text-center">
+                  <p className="text-sm text-slate-500">No pudimos cargar las notificaciones.</p>
+                  <button type="button" onClick={reload} className="mt-2 min-h-[44px] text-sm font-semibold text-[var(--brand-primary)]">
+                    Reintentar
+                  </button>
+                </div>
+              ) : sorted.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
                   <BellOff strokeWidth={1.75} size={28} className="text-slate-300" />
                   <p className="text-sm text-slate-400">No tienes notificaciones</p>

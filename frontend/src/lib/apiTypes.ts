@@ -8,6 +8,9 @@ export interface MyBooking {
   starts_at: string
   status: 'CONFIRMED' | 'WAITLISTED'
   coach_name: string
+  /** false: cancelar ahora quema el credito (dentro de la ventana de cancelacion). */
+  cancel_refunds_credit: boolean
+  cancellation_window_hours: number
 }
 
 export interface StudentMe {
@@ -73,4 +76,23 @@ export function financeSummaryToPesos(raw: DemoFinanceSummary): DemoFinanceSumma
 /** GET /dashboard/summary: ingresos y serie diaria llegan en centavos; el resto son conteos y porcentajes. */
 export function dashboardToPesos(raw: DemoDashboard): DemoDashboard {
   return { ...raw, monthlyRevenue: centsToPesos(raw.monthlyRevenue), revenueByDay: raw.revenueByDay.map(centsToPesos) }
+}
+
+export interface ApiNotification {
+  id: string
+  kind: 'PAYMENT' | 'RISK' | 'LEAD' | 'BOOKING' | 'RATING' | 'CLASS_REMINDER' | 'MEMBERSHIP' | 'SCHEDULE'
+  title: string
+  description: string
+  created_at: string
+}
+
+/** Mensaje en espanol para los errores de POST /bookings (ver services/bookings.py). */
+export function reserveErrorMessage(status: number, detail?: string): string {
+  const d = (detail ?? '').toLowerCase()
+  if (status === 402 && d.includes('classes remaining')) return 'Ya no te quedan clases en tu paquete. Renueva para seguir reservando.'
+  if (status === 402) return 'Tu membresia no esta vigente para esa fecha. Renueva para reservar.'
+  if (status === 403) return 'Tu plan no incluye ese programa.'
+  if (status === 409) return 'Ya tienes un cupo en esa clase.'
+  if (status === 400) return 'Esa clase ya empezo.'
+  return 'No se pudo crear la reserva. Intenta de nuevo.'
 }

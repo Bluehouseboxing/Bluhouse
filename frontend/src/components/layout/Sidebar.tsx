@@ -33,7 +33,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/clases', label: 'Calendario', icon: CalendarDays },
-  { to: '/reservas', label: 'Reservas', icon: CalendarCheck },
+  { to: '/reservas', label: 'Reservas', icon: CalendarCheck, roles: ['STUDENT'] },
   { to: '/alumnos', label: 'Alumnos', icon: Users, roles: ['SUPERADMIN', 'PARTNER', 'COACH'] },
   { to: '/crm', label: 'CRM', icon: Target, roles: ['SUPERADMIN', 'COACH'] },
   { to: '/finanzas', label: 'Finanzas', icon: Wallet, roles: ['SUPERADMIN', 'PARTNER'] },

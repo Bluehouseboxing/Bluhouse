@@ -15,6 +15,9 @@ class MyBooking(BaseModel):
     starts_at: datetime
     status: str
     coach_name: str = ""
+    # False si cancelar ahora quema el credito (dentro de la ventana de cancelacion de la clase).
+    cancel_refunds_credit: bool = True
+    cancellation_window_hours: int = 0
 
 
 class StudentMe(BaseModel):

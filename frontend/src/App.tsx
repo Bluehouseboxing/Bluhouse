@@ -51,7 +51,7 @@ export default function App() {
 
             <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
             <Route path="/clases" element={<Protected><ClassesPage /></Protected>} />
-            <Route path="/reservas" element={<Protected><BookingsPage /></Protected>} />
+            <Route path="/reservas" element={<Protected roles={['STUDENT']}><BookingsPage /></Protected>} />
             <Route path="/alumnos" element={<Protected roles={['SUPERADMIN', 'PARTNER', 'COACH']}><StudentsPage /></Protected>} />
             <Route path="/crm" element={<Protected roles={['SUPERADMIN', 'COACH']}><CrmPage /></Protected>} />
             <Route path="/finanzas" element={<Protected roles={['SUPERADMIN', 'PARTNER']}><FinancePage /></Protected>} />

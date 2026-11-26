@@ -51,10 +51,13 @@ Lo ya corregido está cubierto por pruebas automáticas. Esto es lo que **falta*
   roster + check-in real con `GET /classes/{id}/roster` y `POST /bookings/{id}/check-in`), Socio (`/finance/summary`),
   Perfil y Configuración sin datos de ejemplo. Corregido de paso: el ERP mostraba el dinero **×100** (la API entrega
   centavos; ahora se convierte una vez en `lib/apiTypes.ts`).
-- **Falta:** notificaciones (hoy la campana queda vacía), boletas de eventos (`TicketsModal` vacío en modo real),
-  calificaciones de clase, ranking de constancia, historial de asistencia del alumno, reservar desde la lista de clases
-  (hoy `/reservas` pide el id de la clase), cancelar reserva desde el panel del alumno, `GET /students/{id}` con
-  detalle y contacto de emergencia en el modal de Alumnos.
+- **Hecho:** Reservas reales (elige clase de la lista de 14 días, lista de espera, cancelar con aviso de si se pierde el
+  crédito, mensajes de error en español; solo rol Alumno) y notificaciones derivadas (`GET /notifications`: comprobantes,
+  leads, alumnos en alerta, vencimientos y horarios sin publicar para el admin; clases de las próximas 24 h para el coach;
+  vencimiento y recordatorio de clase para el alumno). “Leído” se guarda por navegador.
+- **Falta:** notificaciones por WhatsApp/push (hoy solo se ven con la app abierta), calificaciones de clase, ranking de
+  constancia, historial de asistencia del alumno, boletas de eventos (`TicketsModal` vacío en modo real),
+  `GET /students/{id}` con detalle y contacto de emergencia en el modal de Alumnos.
 - Por borrar cuando lo anterior esté conectado: `lib/demoData.ts` (mover los tipos a `types/`) y `withDemoFallback`.
 - Corregido: demo apagado por defecto, aprobación de pagos con confirmación real, sesión expirada, rutas con carga
   diferida, marca oficial, login accesible, service worker network-first.

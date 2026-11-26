@@ -1,7 +1,5 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { CalendarClock, CalendarX, CheckCircle2, Clock3 } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { useCallback, useMemo, useState } from 'react'
+import { CalendarClock, CalendarX, CheckCircle2, Clock3, Users } from 'lucide-react'
 import Card from '../components/ui/Card'
 import IconChip from '../components/ui/IconChip'
 import { SkeletonRow } from '../components/ui/Skeleton'
@@ -9,71 +7,71 @@ import LoadError from '../components/ui/LoadError'
 import { useResource } from '../hooks/useResource'
 import { useToast } from '../components/ui/Toast'
 import { api, ApiError } from '../lib/api'
-import { withDemoFallback } from '../lib/demoMode'
-import { DEMO_BOOKINGS, type DemoBooking } from '../lib/demoData'
+import { reserveErrorMessage, type ApiClassSession, type MyBooking } from '../lib/apiTypes'
 
-interface BookingResponse {
-  id: string
-  status: 'CONFIRMED' | 'WAITLISTED'
-  class_id: string
+const PROGRAM_LABEL: Record<ApiClassSession['program'], string> = { BOX: 'Boxeo', BETS: 'BETS', BOX_KIDS: 'Boxeo niños' }
+const DAYS_AHEAD = 14
+
+const dayLabel = (iso: string) => new Date(iso).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })
+const timeLabel = (iso: string) => new Date(iso).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
+
+function loadClasses() {
+  const q = new URLSearchParams({
+    date_from: new Date().toISOString(),
+    date_to: new Date(Date.now() + DAYS_AHEAD * 24 * 3600 * 1000).toISOString(),
+  })
+  return api.get<ApiClassSession[]>(`/classes?${q.toString()}`)
 }
 
-type SubmitState =
-  | { kind: 'idle' }
-  | { kind: 'success'; booking: BookingResponse }
-  | { kind: 'error'; message: string }
-
-async function fetchMyBookings(): Promise<DemoBooking[]> {
-  return withDemoFallback(() => api.get<DemoBooking[]>('/bookings/me'), DEMO_BOOKINGS)
-}
-
+/** Reservas del alumno: elige una clase de la lista (ya no se pega un id) y cancela con aviso del credito. */
 export default function BookingsPage() {
   const { showToast } = useToast()
-  const [classId, setClassId] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [state, setState] = useState<SubmitState>({ kind: 'idle' })
-  const { data: upcoming, error: upcomingError, reload: reloadUpcoming } = useResource(fetchMyBookings)
+  const classes = useResource(loadClasses)
+  const loadMine = useCallback(() => api.get<MyBooking[]>('/bookings/me'), [])
+  const mine = useResource(loadMine)
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null)
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setIsSubmitting(true)
-    setState({ kind: 'idle' })
+  const bookingByClass = useMemo(() => new Map((mine.data ?? []).map((b) => [b.class_id, b])), [mine.data])
+
+  const byDay = useMemo(() => {
+    const map = new Map<string, ApiClassSession[]>()
+    for (const c of classes.data ?? []) {
+      const key = new Date(c.starts_at).toDateString()
+      map.set(key, [...(map.get(key) ?? []), c])
+    }
+    return [...map.values()]
+  }, [classes.data])
+
+  async function reserve(c: ApiClassSession) {
+    if (busyId) return
+    setBusyId(c.id)
     try {
-      const booking = await api.post<BookingResponse>('/bookings', { class_session_id: classId })
-      setState({ kind: 'success', booking })
-      showToast(
-        booking.status === 'CONFIRMED' ? 'Reserva confirmada.' : 'Agregado a la lista de espera.',
-        booking.status === 'CONFIRMED' ? 'success' : 'info',
-      )
+      const res = await api.post<{ status: 'CONFIRMED' | 'WAITLISTED' }>('/bookings', { class_session_id: c.id })
+      showToast(res.status === 'CONFIRMED' ? 'Reserva confirmada.' : 'Estas en la lista de espera. Te avisaremos si se libera un cupo.', res.status === 'CONFIRMED' ? 'success' : 'info')
+      mine.reload()
+      classes.reload()
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409) {
-        setState({ kind: 'error', message: 'Esa clase ya esta llena y no admite mas lista de espera.' })
-        showToast('Esa clase ya esta llena y no admite mas lista de espera.', 'error')
-      } else {
-        setState({ kind: 'error', message: 'No se pudo crear la reserva.' })
-        showToast('No se pudo crear la reserva.', 'error')
-      }
+      const detail = err instanceof ApiError ? (err.body as { detail?: string } | null)?.detail : undefined
+      showToast(err instanceof ApiError ? reserveErrorMessage(err.status, detail) : 'No se pudo crear la reserva. Revisa tu conexion.', 'error')
     } finally {
-      setIsSubmitting(false)
+      setBusyId(null)
     }
   }
 
-  async function handleCheckIn(bookingId: string) {
+  async function cancel(b: MyBooking) {
+    if (busyId) return
+    setBusyId(b.id)
     try {
-      await api.post(`/bookings/${bookingId}/check-in`)
-      showToast('Check-in registrado.', 'success')
-    } catch {
-      showToast('No se pudo registrar el check-in.', 'error')
-    }
-  }
-
-  async function handleCancel(bookingId: string) {
-    try {
-      await api.post(`/bookings/${bookingId}/cancel`)
-      setState({ kind: 'idle' })
-      showToast('Reserva cancelada.', 'info')
+      await api.post(`/bookings/${b.id}/cancel`)
+      showToast(b.cancel_refunds_credit ? 'Reserva cancelada. Tu clase fue devuelta.' : 'Reserva cancelada. Por estar dentro del plazo, la clase se descuenta.', 'info')
+      setConfirmCancelId(null)
+      mine.reload()
+      classes.reload()
     } catch {
       showToast('No se pudo cancelar la reserva.', 'error')
+    } finally {
+      setBusyId(null)
     }
   }
 
@@ -82,108 +80,123 @@ export default function BookingsPage() {
       <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Reservas</h1>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-2">
-          <p className="mb-4 text-sm font-medium text-slate-900">Nueva reserva</p>
-          <form onSubmit={handleSubmit}>
-            <label className="mb-1 block text-sm font-medium text-slate-700">ID de clase</label>
-            <input
-              required
-              value={classId}
-              onChange={(e) => setClassId(e.target.value)}
-              className="input mb-4"
-              placeholder="uuid de la clase"
-            />
-            <motion.button
-              type="submit"
-              disabled={isSubmitting}
-              whileTap={{ scale: 0.97 }}
-              className="w-full rounded-lg bg-[var(--brand-primary)] py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
-            >
-              {isSubmitting ? 'Reservando...' : 'Reservar cupo'}
-            </motion.button>
-          </form>
-
-          {state.kind === 'success' && (
-            <div className="mt-4 rounded-lg bg-slate-50 p-3 text-sm">
-              {state.booking.status === 'CONFIRMED' ? (
-                <p className="text-[var(--risk-green)]">Reserva confirmada.</p>
-              ) : (
-                <p className="text-[var(--risk-yellow)]">Agregado a la lista de espera.</p>
-              )}
-              <div className="mt-2 flex gap-2">
-                <button
-                  onClick={() => handleCheckIn(state.booking.id)}
-                  className="rounded-md border border-slate-300 px-3 py-1 text-xs transition-colors hover:bg-slate-50"
-                >
-                  Check-in
-                </button>
-                <button
-                  onClick={() => handleCancel(state.booking.id)}
-                  className="rounded-md border border-slate-300 px-3 py-1 text-xs transition-colors hover:bg-slate-50"
-                >
-                  Cancelar
-                </button>
-              </div>
-            </div>
-          )}
-
-          {state.kind === 'error' && <p className="mt-4 text-sm text-[var(--risk-red)]">{state.message}</p>}
-        </Card>
-
         <Card className="lg:col-span-3">
           <div className="mb-4 flex items-center gap-2.5">
             <IconChip icon={CalendarClock} color="blue" size="sm" />
-            <p className="text-sm font-medium text-slate-900">Mis proximas reservas</p>
+            <p className="text-sm font-medium text-slate-900">Clases de los proximos {DAYS_AHEAD} dias</p>
           </div>
 
-          {upcomingError && !upcoming && (
-            <LoadError what="tus reservas" error={upcomingError} onRetry={reloadUpcoming} />
+          {classes.isLoading && !classes.data && (
+            <div className="divide-y divide-slate-100">{Array.from({ length: 4 }).map((_, i) => <SkeletonRow key={i} />)}</div>
           )}
-
-          {upcoming === null && !upcomingError && (
-            <div className="divide-y divide-slate-100">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <SkeletonRow key={i} />
-              ))}
-            </div>
-          )}
-
-          {upcoming !== null && upcoming.length === 0 && (
+          {classes.error && !classes.data && <LoadError what="las clases" error={classes.error} onRetry={classes.reload} />}
+          {classes.data && byDay.length === 0 && (
             <div className="flex flex-col items-center gap-3 py-8 text-center text-slate-500">
               <IconChip icon={CalendarX} color="slate" size="lg" />
-              <p className="text-sm">No tienes reservas proximas.</p>
-              <p className="text-xs text-slate-400">Reserva una clase desde el formulario a la izquierda.</p>
+              <p className="text-sm">Aun no hay clases publicadas para estos dias.</p>
             </div>
           )}
 
-          {upcoming && upcoming.length > 0 && (
-            <div className="divide-y divide-slate-100">
-              {upcoming.map((booking) => (
-                <div key={booking.id} className="flex items-center justify-between gap-3 py-3">
-                  <div>
-                    <p className="text-sm font-medium text-slate-900">{booking.class_name}</p>
-                    <p className="text-xs text-slate-500">
-                      {new Date(booking.starts_at).toLocaleString('es-CO', {
-                        weekday: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </p>
+          <div className="space-y-5">
+            {byDay.map((day) => (
+              <section key={day[0].starts_at} aria-label={dayLabel(day[0].starts_at)}>
+                <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{dayLabel(day[0].starts_at)}</h2>
+                <ul className="divide-y divide-slate-100">
+                  {day.map((c) => {
+                    const capacity = c.capacity_bags ?? c.capacity_headcount ?? 0
+                    const full = capacity > 0 && c.confirmed_count >= capacity
+                    const booked = bookingByClass.get(c.id)
+                    return (
+                      <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-slate-900">
+                            {timeLabel(c.starts_at)} · {c.title}
+                          </p>
+                          <p className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+                            <span>{PROGRAM_LABEL[c.program]}</span>
+                            {c.coach_name && <span>· {c.coach_name}</span>}
+                            <span className="inline-flex items-center gap-1">
+                              <Users size={12} strokeWidth={1.75} aria-hidden="true" />
+                              {c.confirmed_count}/{capacity} {full && '· Llena'}
+                            </span>
+                          </p>
+                        </div>
+                        {booked ? (
+                          <span className="flex items-center gap-1 rounded-full bg-[rgba(16,185,129,0.12)] px-2.5 py-1 text-xs font-medium text-[var(--risk-green)]">
+                            <CheckCircle2 strokeWidth={1.75} size={12} aria-hidden="true" />
+                            {booked.status === 'CONFIRMED' ? 'Reservada' : 'En lista de espera'}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => reserve(c)}
+                            disabled={busyId !== null}
+                            aria-label={`${full ? 'Unirme a la lista de espera de' : 'Reservar'} ${c.title} a las ${timeLabel(c.starts_at)}, ${dayLabel(c.starts_at)}`}
+                            className="min-h-[44px] rounded-lg bg-[var(--brand-primary)] px-4 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                          >
+                            {busyId === c.id ? 'Reservando...' : full ? 'Lista de espera' : 'Reservar'}
+                          </button>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-2 self-start">
+          <div className="mb-4 flex items-center gap-2.5">
+            <IconChip icon={Clock3} color="purple" size="sm" />
+            <p className="text-sm font-medium text-slate-900">Mis reservas</p>
+          </div>
+
+          {mine.error && !mine.data && <LoadError what="tus reservas" error={mine.error} onRetry={mine.reload} />}
+          {mine.isLoading && !mine.data && <SkeletonRow />}
+          {mine.data && mine.data.length === 0 && (
+            <p className="py-6 text-center text-sm text-slate-500">No tienes reservas proximas. Elige una clase a la izquierda.</p>
+          )}
+          {mine.data && mine.data.length > 0 && (
+            <ul className="divide-y divide-slate-100">
+              {mine.data.map((b) => (
+                <li key={b.id} className="py-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-slate-900">{b.class_name}</p>
+                      <p className="text-xs capitalize text-slate-500">{dayLabel(b.starts_at)} · {timeLabel(b.starts_at)}</p>
+                      <p className="mt-1 text-xs font-medium text-slate-600">{b.status === 'CONFIRMED' ? 'Confirmada' : 'Lista de espera'}</p>
+                    </div>
+                    {confirmCancelId !== b.id && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmCancelId(b.id)}
+                        className="min-h-[44px] rounded-lg border border-slate-300 px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        Cancelar
+                      </button>
+                    )}
                   </div>
-                  {booking.status === 'CONFIRMED' ? (
-                    <span className="flex items-center gap-1 rounded-full bg-[rgba(16,185,129,0.12)] px-2.5 py-1 text-xs font-medium text-[var(--risk-green)]">
-                      <CheckCircle2 strokeWidth={1.75} size={12} />
-                      Confirmada
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1 rounded-full bg-[rgba(245,158,11,0.12)] px-2.5 py-1 text-xs font-medium text-[var(--risk-yellow)]">
-                      <Clock3 strokeWidth={1.75} size={12} />
-                      Lista de espera
-                    </span>
+                  {confirmCancelId === b.id && (
+                    <div role="alert" className="mt-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+                      <p className="mb-2">
+                        {b.cancel_refunds_credit
+                          ? 'Se cancela tu cupo y te devolvemos la clase.'
+                          : `Faltan menos de ${b.cancellation_window_hours} horas: si cancelas ahora, la clase se descuenta de tu paquete.`}
+                      </p>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => cancel(b)} disabled={busyId !== null} className="min-h-[44px] rounded-lg bg-[var(--risk-red)] px-3 font-medium text-white disabled:opacity-50">
+                          {busyId === b.id ? 'Cancelando...' : 'Si, cancelar'}
+                        </button>
+                        <button type="button" onClick={() => setConfirmCancelId(null)} className="min-h-[44px] rounded-lg border border-slate-300 px-3 font-medium text-slate-700">
+                          Mantener
+                        </button>
+                      </div>
+                    </div>
                   )}
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </Card>
       </div>
