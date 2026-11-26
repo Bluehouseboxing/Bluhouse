@@ -58,8 +58,8 @@ export default async function Home() {
             Una forma diferente de vivir el boxeo
           </p>
           <p className="mt-6 max-w-xl text-lg text-blue-50">
-            Clases de boxeo, preparación física BETS y programa Kids con entrenadores profesionales. Metodología, comunidad
-            y una experiencia que no encuentras en otro lado.
+            Boxeo, preparación física BETS y programa Kids con entrenadores profesionales, en Engativá. Metodología,
+            comunidad y atención personalizada en cada clase.
           </p>
           <div className="mt-8 flex flex-col gap-4 sm:flex-row">
             <a
@@ -205,8 +205,8 @@ export default async function Home() {
           ))}
           <div className="reveal flex flex-col justify-end gap-4">
             <div className="vendas" aria-hidden />
-            <p className="font-display text-4xl font-black uppercase leading-none text-navy">Cada color, un alumno</p>
-            <p className="text-body">Las vendas de colores son parte de la identidad del club: cada uno entrena con las suyas.</p>
+            <p className="font-display text-4xl font-black uppercase leading-none text-navy">Cada alumno, su color</p>
+            <p className="text-body">Las vendas de colores se ven en cada clase: cada persona entrena con las suyas.</p>
           </div>
         </div>
       </section>
@@ -241,7 +241,7 @@ export default async function Home() {
 
       {/* ───────── EQUIPO ───────── */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-        <SectionHeading eyebrow="El equipo" title="Quienes están detrás del club" />
+        <SectionHeading eyebrow="El equipo" title="Las personas detrás del club" />
         <ul className="border-t-2 border-navy">
           {TEAM.map((m) => (
             <li key={m.name} className="reveal grid grid-cols-1 items-baseline gap-1 border-b-2 border-navy py-5 md:grid-cols-[1.2fr_1fr_1fr] md:gap-8">

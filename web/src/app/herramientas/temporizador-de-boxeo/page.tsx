@@ -28,7 +28,7 @@ export default function TimerPage() {
         </p>
       </section>
       <CtaBand
-        title="¿Listo para entrenar con entrenadores?"
+        title="Pasa del temporizador a la clase"
         text="En Blue House Boxing entrenas con metodología, comunidad y entrenadores profesionales."
       />
       <JsonLd

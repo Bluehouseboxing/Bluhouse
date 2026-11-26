@@ -26,7 +26,7 @@ export default async function PreciosPage() {
         <h2 className="font-display mb-6 text-5xl font-black uppercase leading-none text-navy">Programas</h2>
         <ProgramCards programs={programs} />
 
-        <h2 className="font-display mb-6 mt-20 text-5xl font-black uppercase leading-none text-navy">Entrenamientos</h2>
+        <h2 className="font-display mb-6 mt-20 text-5xl font-black uppercase leading-none text-navy">Bonos de entrenamientos</h2>
         <PackTable packs={packs} />
         <p className="mt-8 text-body">
           ¿No sabes cuál elegir? Haz el{" "}

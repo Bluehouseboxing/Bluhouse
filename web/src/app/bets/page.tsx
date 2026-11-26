@@ -34,7 +34,7 @@ export default async function BetsPage() {
             Blue Elite <span className="text-cyan">Training System</span>
           </>
         }
-        intro="Nació como parte de la evolución del club. Un programa de preparación física desarrollado por los entrenadores profesionales Julián García y Alejandro Mosquera."
+        intro="Nació en 2025 de la mano de los entrenadores profesionales Julián García y Alejandro Mosquera: preparación física organizada, dirigida e inteligente."
       >
         <a href={waLink(`Hola, quiero información sobre el programa BETS (${cop(bets.price)}).`)} target="_blank" rel="noopener noreferrer" className="btn btn-cyan">
           <MessageCircle size={18} aria-hidden /> Quiero entrenar BETS

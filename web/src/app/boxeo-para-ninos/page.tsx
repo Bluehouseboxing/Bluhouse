@@ -38,7 +38,7 @@ export default async function KidsPage() {
 
       <section className="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-4 pb-24 pt-6 sm:px-6 lg:grid-cols-[1.3fr_0.7fr]">
         <div>
-          <h2 className="font-display mb-6 text-5xl font-black uppercase leading-none text-navy">Lo que ganan entrenando boxeo</h2>
+          <h2 className="font-display mb-6 text-5xl font-black uppercase leading-none text-navy">Lo que ganan boxeando</h2>
           <ul className="border-t-2 border-navy">
             {BENEFITS.map((b) => (
               <li key={b.t} className="reveal grid grid-cols-1 items-baseline gap-2 border-b-2 border-navy py-6 md:grid-cols-[0.8fr_1fr] md:gap-8">
