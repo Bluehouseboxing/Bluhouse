@@ -64,3 +64,17 @@ class CoachMe(BaseModel):
     students_this_month: int
     payroll_estimate_cents: int
     students_at_risk: list[CoachAtRisk]
+
+
+class MyPayment(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    status: str
+    method: str
+    amount_cents: int
+    plan_name: str | None
+    created_at: datetime
+    approved_at: datetime | None
+    # Solo si fue rechazado: el motivo que dejo el administrador (la nota del alumno no se devuelve ahi).
+    rejection_note: str | None = None

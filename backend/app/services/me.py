@@ -9,7 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.timezone import BOGOTA, today_bogota
 from app.models.class_session import Booking, ClassSession
-from app.models.enums import BookingStatus, RiskLevel, UserRole
+from app.models.enums import BookingStatus, PaymentStatus, RiskLevel, UserRole
+from app.models.finance import Payment
+from app.models.membership import MembershipPlan
 from app.models.user import StudentProfile, User
 from app.services.bookings import active_membership
 from app.services.payroll import calculate_payroll_for_coach
@@ -189,3 +191,29 @@ async def coach_me(db: AsyncSession, *, tenant_id: uuid.UUID, coach_id: uuid.UUI
             for u, p in rows
         ],
     }
+
+
+async def my_payments(db: AsyncSession, *, tenant_id: uuid.UUID, user_id: uuid.UUID, limit: int = 20) -> list[dict]:
+    """Pagos que el alumno registro (o que se registraron a su nombre): sirve para que sepa si ya lo revisaron."""
+    rows = (
+        await db.execute(
+            select(Payment, MembershipPlan.name)
+            .join(MembershipPlan, MembershipPlan.id == Payment.membership_plan_id, isouter=True)
+            .where(Payment.tenant_id == tenant_id, Payment.payer_user_id == user_id)
+            .order_by(Payment.created_at.desc())
+            .limit(limit)
+        )
+    ).all()
+    return [
+        {
+            "id": str(p.id),
+            "status": p.status.value,
+            "method": p.method.value,
+            "amount_cents": p.amount_cents,
+            "plan_name": plan_name,
+            "created_at": p.created_at,
+            "approved_at": p.approved_at,
+            "rejection_note": p.notes if p.status == PaymentStatus.REJECTED else None,
+        }
+        for p, plan_name in rows
+    ]

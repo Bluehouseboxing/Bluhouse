@@ -13,6 +13,17 @@ export interface MyBooking {
   cancellation_window_hours: number
 }
 
+export interface MyPayment {
+  id: string
+  status: 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED'
+  method: string
+  amount_cents: number
+  plan_name: string | null
+  created_at: string
+  approved_at: string | null
+  rejection_note: string | null
+}
+
 export interface StudentMe {
   full_name: string
   classes_remaining: number

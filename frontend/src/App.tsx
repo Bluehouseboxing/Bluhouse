@@ -13,6 +13,7 @@ const RegistroPage = lazy(() => import('./pages/RegistroPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const ClassesPage = lazy(() => import('./pages/ClassesPage'))
 const BookingsPage = lazy(() => import('./pages/BookingsPage'))
+const PaymentsPage = lazy(() => import('./pages/PaymentsPage'))
 const StudentsPage = lazy(() => import('./pages/StudentsPage'))
 const CrmPage = lazy(() => import('./pages/CrmPage'))
 const FinancePage = lazy(() => import('./pages/FinancePage'))
@@ -51,6 +52,7 @@ export default function App() {
 
             <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
             <Route path="/clases" element={<Protected><ClassesPage /></Protected>} />
+            <Route path="/pagos" element={<Protected roles={['STUDENT']}><PaymentsPage /></Protected>} />
             <Route path="/reservas" element={<Protected roles={['STUDENT']}><BookingsPage /></Protected>} />
             <Route path="/alumnos" element={<Protected roles={['SUPERADMIN', 'PARTNER', 'COACH']}><StudentsPage /></Protected>} />
             <Route path="/crm" element={<Protected roles={['SUPERADMIN', 'COACH']}><CrmPage /></Protected>} />

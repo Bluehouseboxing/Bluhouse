@@ -9,6 +9,8 @@ from app.core.rate_limit import client_ip
 from app.core.security import CurrentUser, UserRole, require_admin_with_mfa, require_roles
 from app.db.session import get_db
 from app.models.enums import PaymentMethod, PaymentSource, PaymentStatus
+from app.schemas.me import MyPayment
+from app.services.me import my_payments
 from app.schemas.finance import (
     ExpenseCreate,
     ExpenseResponse,
@@ -109,6 +111,15 @@ async def post_payment(
         idempotency_key=idempotency_key,
     )
     return PaymentResponse.model_validate(payment)
+
+
+@router.get("/payments/mine", response_model=list[MyPayment])
+async def get_my_payments(
+    db: AsyncSession = Depends(get_db),
+    current_user: CurrentUser = Depends(require_roles(UserRole.STUDENT)),
+) -> list[MyPayment]:
+    rows = await my_payments(db, tenant_id=current_user.tenant_id, user_id=current_user.id)
+    return [MyPayment(**row) for row in rows]
 
 
 @router.get("/payments", response_model=list[PaymentResponse])

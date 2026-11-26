@@ -401,3 +401,35 @@ def test_el_cifrado_de_whatsapp_sigue_intacto():
     from app.core.crypto import decrypt_bytes, encrypt_bytes
 
     assert decrypt_bytes(encrypt_bytes(b"auth-state")) == b"auth-state"
+
+
+# ------------------------------------------------------------------ "mis pagos" del alumno
+
+
+async def test_el_alumno_ve_solo_sus_pagos_y_el_motivo_del_rechazo(client, db):
+    t, ana, admin, plan = await _club(db)
+    luis = await make_user(db, t, credits=0)
+    await db.commit()
+    mio = (await _pay(client, ana, plan, png(21), amount=25_200_000)).json()
+    await _pay(client, luis, plan, png(22))  # de otro alumno
+
+    lista = (await client.get("/api/v1/finance/payments/mine", cookies=auth_cookies(ana))).json()
+    assert [p["id"] for p in lista] == [mio["id"]]
+    assert lista[0]["status"] == "PENDING_REVIEW" and lista[0]["plan_name"] == "Plan" and lista[0]["rejection_note"] is None
+
+    await client.post(f"/api/v1/finance/payments/{mio['id']}/reject", json={"notes": "La captura esta cortada"}, cookies=auth_cookies(admin))
+    lista = (await client.get("/api/v1/finance/payments/mine", cookies=auth_cookies(ana))).json()
+    assert lista[0]["status"] == "REJECTED" and lista[0]["rejection_note"] == "La captura esta cortada"
+
+
+async def test_mis_pagos_no_expone_la_nota_del_alumno_ni_es_para_otros_roles(client, db):
+    _, ana, admin, plan = await _club(db)
+    await client.post(
+        "/api/v1/finance/payments",
+        data={"source": "MEMBERSHIP", "method": "NEQUI", "amount_cents": "25200000", "membership_plan_id": str(plan.id), "notes": "pague desde la cuenta de mi mama"},
+        files={"proof_file": ("c.png", png(23), "image/png")}, cookies=auth_cookies(ana),
+    )
+    fila = (await client.get("/api/v1/finance/payments/mine", cookies=auth_cookies(ana))).json()[0]
+    assert fila["rejection_note"] is None and "mama" not in str(fila)
+    assert (await client.get("/api/v1/finance/payments/mine", cookies=auth_cookies(admin))).status_code == 403
+    assert (await client.get("/api/v1/finance/payments/mine")).status_code == 401

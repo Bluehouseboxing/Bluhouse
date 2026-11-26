@@ -17,8 +17,9 @@ Lo ya corregido está cubierto por pruebas automáticas. Esto es lo que **falta*
 ## Antes de usar el ERP con dinero real (backend)
 1. **Pagos — hecho:** pagador y plan validados contra el club, huella SHA-256 de los píxeles (la misma captura no sirve
    para dos pagos; un rechazo la libera), `Idempotency-Key` contra el doble envío, tope de 50 millones de pesos.
-   **Falta decidir:** si el monto debe igualar el precio del plan (hoy el admin ve la diferencia y decide) y un
-   formulario en el ERP para que el alumno suba su comprobante (hoy solo existe `POST /finance/payments`).
+   **Hecho también:** el alumno sube su comprobante desde “Mis pagos” (imagen reducida en el navegador, clave de
+   idempotencia por intento) y ve si está en revisión, aprobado o rechazado con el motivo (`GET /finance/payments/mine`).
+   **Falta decidir:** si el monto debe igualar el precio del plan (hoy el admin ve la diferencia y decide).
 2. **Comprobantes — hecho:** lectura con tope (413), decodificado y re-codificado con Pillow (sin EXIF/GPS, bombas de
    descompresión, polyglots), subida fuera del event loop, 503 si no hay almacenamiento, y el admin VE la imagen antes de
    aprobar (`GET /finance/payments/{id}/proof`, solo SUPERADMIN, `no-store`). Para desarrollo: `LOCAL_STORAGE_DIR`.

@@ -51,10 +51,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     ...rest,
     credentials: 'include',
     headers: {
-      ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      // FormData: el navegador pone el Content-Type con su boundary; fijarlo a mano rompe la subida.
+      ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
       ...headers,
     },
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
   }
 
   const response = await fetch(`${API_BASE_URL}${path}`, init)
@@ -98,6 +99,9 @@ export const api = {
     request<T>(path, { ...options, method: 'PATCH', body }),
   delete: <T>(path: string, options?: RequestOptions) =>
     request<T>(path, { ...options, method: 'DELETE' }),
+  /** Envia un formulario multipart (subida de archivos). */
+  postForm: <T>(path: string, form: FormData, options?: RequestOptions) =>
+    request<T>(path, { ...options, method: 'POST', body: form }),
   /** Descarga un archivo binario (p. ej. el comprobante de un pago) con la sesion del usuario. */
   getBlob: async (path: string): Promise<Blob> => {
     const response = await fetch(`${API_BASE_URL}${path}`, { credentials: 'include' })
