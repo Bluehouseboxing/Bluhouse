@@ -19,7 +19,7 @@ export default function Footer() {
   return (
     <footer className="on-dark bg-ink text-white">
       <div className="vendas" aria-hidden />
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_1fr_1fr]">
+      <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_1fr_1fr]">
         <div>
           <LogoFull height={150} />
           <p className="mt-5 max-w-xs text-sm text-blue-100">

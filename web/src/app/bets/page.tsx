@@ -41,7 +41,7 @@ export default async function BetsPage() {
         </a>
       </PageHeader>
 
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[0.7fr_1.3fr]">
+      <section className="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[0.7fr_1.3fr]">
         <div className="reveal relative mx-auto w-full max-w-xs">
           <div aria-hidden className="absolute -bottom-4 -right-4 h-full w-full bg-cyan" />
           <div className="relative overflow-hidden border-2 border-navy">
@@ -56,7 +56,7 @@ export default async function BetsPage() {
         </div>
         <ul className="border-t-2 border-navy">
           {PILLARS.map((p) => (
-            <li key={p.t} className="reveal grid items-baseline gap-2 border-b-2 border-navy py-6 md:grid-cols-[0.8fr_1fr] md:gap-8">
+            <li key={p.t} className="reveal grid grid-cols-1 items-baseline gap-2 border-b-2 border-navy py-6 md:grid-cols-[0.8fr_1fr] md:gap-8">
               <h2 className="font-display text-6xl font-black uppercase leading-none text-navy">{p.t}</h2>
               <p className="text-lg text-body">{p.d}</p>
             </li>
@@ -66,7 +66,7 @@ export default async function BetsPage() {
 
       <section className="mx-auto max-w-4xl px-4 pb-24 sm:px-6">
         <h2 className="font-display text-5xl font-black uppercase leading-none text-navy">¿BETS o Emerald Full?</h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
+        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
           <div className="border-2 border-navy bg-white p-6">
             <h3 className="font-display text-4xl font-black uppercase leading-none text-navy">BETS · {cop(bets.price)}</h3>
             <p className="mt-3 text-body">Si tu foco es la preparación física: fuerza, resistencia y condición con método.</p>

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
-import localFont from "next/font/local";
+import { Archivo, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -10,18 +9,14 @@ import { INSTAGRAM_URL, SITE, type Program } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
 
 // Titulares: Big Shoulders (rótulo industrial de cartelera). Texto: Archivo.
-// Big Shoulders (OFL) como fuentes estáticas (src/app/fonts). El peso 900 ("Black") tiene los contadores de M, N, U y A
-// reducidos a ranuras casi cerradas: en titulares gigantes se leía como letras "cortadas" por dentro. Se sirve la
-// instancia ExtraBold (800) también como 900, así todo `font-black` del sitio conserva la fuerza del cartel pero con
-// las letras abiertas y legibles. Estáticas (no variables) para que ningún navegador tenga que interpolar ejes.
-const display = localFont({
-  src: [
-    { path: "./fonts/BigShoulders-700.woff2", weight: "700", style: "normal" },
-    { path: "./fonts/BigShoulders-800.woff2", weight: "800 900", style: "normal" },
-  ],
+// Barlow Condensed: la tipografía oficial de la marca (la misma del ERP). Antes se usaba Big Shoulders, cuyas M y N
+// tienen los huecos interiores como ranuras finas y asimétricas (en el titular gigante parecían letras "cortadas"
+// por dentro). Barlow Condensed es igual de cartelera pero con letras limpias y legibles en cualquier peso.
+const display = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["600", "700", "800", "900"],
   variable: "--font-bs",
   display: "swap",
-  fallback: ["Arial Narrow", "Impact", "sans-serif"],
 });
 const body = Archivo({
   subsets: ["latin"],

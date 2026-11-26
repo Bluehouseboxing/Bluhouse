@@ -4,7 +4,7 @@ import LeadForm from "./LeadForm";
 export default function TrialBand({ id = "prueba" }: { id?: string }) {
   return (
     <section id={id} className="on-dark bg-navy text-white" aria-labelledby={`${id}-title`}>
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 md:grid-cols-2">
+      <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 py-20 sm:px-6 md:grid-cols-2">
         <div>
           <p className="eyebrow is-dark">Primera vez</p>
           <h2 id={`${id}-title`} className="font-display mt-2 text-6xl font-black uppercase leading-[0.9]">Agenda tu clase de prueba</h2>

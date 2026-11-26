@@ -78,8 +78,8 @@ Lo ya corregido está cubierto por pruebas automáticas. Esto es lo que **falta*
   la API cae), **/horarios** con las clases reales de los próximos 14 días y cupos (ISR 60 s, hora de Bogotá fija,
   reserva por WhatsApp), **formulario "Agenda tu clase de prueba"** → `POST /public/v1/leads` → lead `WEB_FORM` en el CRM
   (consentimiento Ley 1581 registrado, señuelo anti-bots, sin duplicar el mismo número en 30 días, tope por visitante en el
-  puente `/api/lead`), **/privacidad** (borrador) y el titular del hero legible (Big Shoulders 900 cerraba los contadores de
-  M, N, U y A; ahora fuentes estáticas 700/800).
+  puente `/api/lead`), **/privacidad** (borrador) y el titular del hero legible: Big Shoulders (M y N con ranuras finas por dentro, se leían
+  "cortadas") se reemplazó por Barlow Condensed, la tipografía oficial de la marca y la misma del ERP.
 - **Para publicar:** definir `API_URL` en Vercel (URL de la API en Railway) y `NEXT_PUBLIC_SITE_URL`; en Railway activar
   `TRUST_PROXY_HEADERS` solo tras verificar la cabecera; **un asesor legal debe revisar `/privacidad`** (razón social/NIT,
   plazo de conservación, canal formal de reclamos) y confirmar el texto de menores/imágenes; Google Business Profile +

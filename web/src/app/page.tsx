@@ -49,7 +49,7 @@ export default async function Home() {
 
         <div className="relative mx-auto w-full max-w-6xl px-4 pb-32 sm:px-6 sm:pb-36">
           <p className="eyebrow is-dark">Club premium de boxeo · Engativá, Bogotá</p>
-          <h1 className="font-display mt-3 max-w-4xl text-[4.4rem] font-black uppercase leading-[0.86] sm:text-[8rem] lg:text-[9.5rem]">
+          <h1 className="font-display mt-3 max-w-4xl text-[5.6rem] font-black uppercase leading-[0.86] sm:text-[8rem] lg:text-[9.5rem]">
             Más que
             <br />
             un club
@@ -117,7 +117,7 @@ export default async function Home() {
       </section>
 
       {/* ───────── BETS ───────── */}
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[0.8fr_1.2fr]">
+      <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="reveal relative mx-auto w-full max-w-xs">
           <div aria-hidden className="absolute -bottom-4 -right-4 h-full w-full bg-cyan" />
           <div className="relative overflow-hidden border-2 border-navy">
@@ -130,7 +130,7 @@ export default async function Home() {
             <div aria-hidden className="absolute inset-0 bg-royal mix-blend-multiply" />
           </div>
         </div>
-        <div>
+        <div className="min-w-0">
           <SectionHeading
             eyebrow="BETS · Desde 2025"
             title={
@@ -179,7 +179,7 @@ export default async function Home() {
           <SectionHeading tone="dark" eyebrow="Nuestra filosofía" title="No somos un gimnasio más" intro="Somos un club premium de boxeo: entrenamiento de calidad, profesionalismo, comunidad y una identidad propia." />
           <ul className="border-t-2 border-white/30">
             {PHILOSOPHY.map((p) => (
-              <li key={p.title} className="reveal grid items-baseline gap-2 border-b-2 border-white/30 py-5 md:grid-cols-[1.1fr_1fr] md:gap-8">
+              <li key={p.title} className="reveal grid grid-cols-1 items-baseline gap-2 border-b-2 border-white/30 py-5 md:grid-cols-[1.1fr_1fr] md:gap-8">
                 <h3 className="font-display text-5xl font-black uppercase leading-none sm:text-7xl">{p.title}</h3>
                 <p className="text-lg text-blue-100">{p.text}</p>
               </li>
@@ -191,7 +191,7 @@ export default async function Home() {
       {/* ───────── COMUNIDAD ───────── */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <SectionHeading eyebrow="Comunidad" title="Un grupo que te empuja" intro="Acompañamiento, motivación y gente que celebra cada avance contigo." />
-        <div className="grid gap-6 md:grid-cols-[1fr_1fr_0.8fr]">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-[1fr_1fr_0.8fr]">
           {[
             { src: "/img/comunidad-dia.webp", alt: "Grupo de alumnos de Blue House Boxing con vendas de colores" },
             { src: "/img/comunidad-noche.webp", alt: "Alumnos de Blue House Boxing posando juntos después de entrenar" },
@@ -213,7 +213,7 @@ export default async function Home() {
 
       {/* ───────── KIDS ───────── */}
       <section className="on-dark cut-tb bg-royal py-32 text-white [--cut:3.5rem]">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
+        <div className="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
           <div className="order-2 lg:order-1">
             <SectionHeading
               tone="royal"
@@ -244,7 +244,7 @@ export default async function Home() {
         <SectionHeading eyebrow="El equipo" title="Quienes están detrás del club" />
         <ul className="border-t-2 border-navy">
           {TEAM.map((m) => (
-            <li key={m.name} className="reveal grid items-baseline gap-1 border-b-2 border-navy py-5 md:grid-cols-[1.2fr_1fr_1fr] md:gap-8">
+            <li key={m.name} className="reveal grid grid-cols-1 items-baseline gap-1 border-b-2 border-navy py-5 md:grid-cols-[1.2fr_1fr_1fr] md:gap-8">
               <h3 className="font-display text-5xl font-black uppercase leading-none text-navy sm:text-6xl">{m.name}</h3>
               <p className="font-display text-xl font-bold uppercase tracking-wider text-royal">{m.role}</p>
               <p className="text-body">{m.note}</p>
@@ -255,7 +255,7 @@ export default async function Home() {
 
       {/* ───────── UBICACIÓN ───────── */}
       <section className="on-dark cut-tb bg-mat py-32 text-white [--cut:3.5rem]">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-[auto_1fr_1fr]">
+        <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-[auto_1fr_1fr]">
           <div className="ladder hidden h-72 md:block" aria-hidden />
           <div>
             <p className="eyebrow is-dark">Visítanos</p>

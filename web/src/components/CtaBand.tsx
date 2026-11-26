@@ -19,7 +19,7 @@ export default function CtaBand({
       <div className="vendas absolute inset-x-0 bottom-0" aria-hidden />
       <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 pb-16 pt-28 sm:px-6 md:flex-row md:items-center">
         <div>
-          <h2 className="font-display text-6xl font-black uppercase leading-[0.9] sm:text-8xl">{title}</h2>
+          <h2 className="font-display text-[3.1rem] font-black uppercase leading-[0.9] [overflow-wrap:anywhere] min-[400px]:text-6xl sm:text-8xl">{title}</h2>
           <p className="mt-4 max-w-xl text-lg text-blue-50">{text}</p>
         </div>
         <div className="flex flex-col gap-4 sm:flex-row md:flex-col lg:flex-row">

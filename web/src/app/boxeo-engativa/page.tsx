@@ -23,7 +23,7 @@ export default function EngativaPage() {
         title="Clases de boxeo en Engativá"
         intro="Si vives o trabajas en Engativá, Blue House Boxing es tu club de boxeo: entrenadores profesionales, metodología y comunidad, sin tener que cruzar la ciudad."
       />
-      <section className="mx-auto grid max-w-6xl items-stretch gap-8 px-4 pb-20 pt-6 sm:px-6 md:grid-cols-2">
+      <section className="mx-auto grid grid-cols-1 max-w-6xl items-stretch gap-8 px-4 pb-20 pt-6 sm:px-6 md:grid-cols-2">
         <address className="reveal border-2 border-navy bg-white p-7 not-italic">
           <p className="flex items-start gap-3 text-xl text-navy">
             <MapPin className="mt-1 shrink-0 text-royal" size={22} aria-hidden /> {ADDRESS_LINE}
