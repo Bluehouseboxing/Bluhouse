@@ -81,3 +81,11 @@ Lo ya corregido está cubierto por pruebas automáticas. Esto es lo que **falta*
 - Después: leer planes y horarios desde `/public/v1/plans` y `/public/v1/schedule` con ISR; páginas locales
   (`/horarios`, `/entrenadores`, boxeo para mujeres/principiantes); reseñas reales de Google; blog.
 - Calidad de medios: pedir videos horizontales 1080p y fotos originales (las actuales son de WhatsApp, 576×1024).
+
+## Diseño del ERP (lenguaje compartido con la web)
+- Hecho: venda de 4 colores como firma (sidebar, barra inferior móvil, login, subrayado de títulos), `page-title`,
+  `eyebrow` y `num` (cifras condensadas) en `styles/index.css`, tokens `--ink/--muted/--line/--venda-*`, `Card` con barra
+  de acento recta, ilustraciones de estado vacío (`ui/illustrations.tsx` + `EmptyState`), barra inferior móvil por rol
+  (`BottomNav`), login con la frase de marca. Se quitaron los emojis de los títulos.
+- Falta: reemplazar los emojis de los filtros de programa del calendario por puntos de color, ilustraciones para CRM y
+  notificaciones, modo impresión de reportes con la marca, y revisar contraste AA de los chips de color (`IconChip`).

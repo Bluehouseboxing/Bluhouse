@@ -39,7 +39,7 @@ export default function RealProfilePage() {
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Mi perfil</h1>
+      <h1 className="mb-6 page-title">Mi perfil</h1>
       <Card className="max-w-lg">
         <div className="mb-5 flex items-center gap-4">
           <Avatar name={user.full_name} size={80} />

@@ -47,40 +47,39 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen bg-[var(--bg-light-workspace)]">
       {/* Columna de marca: solo visible en pantallas grandes, es la primera impresion de la demo */}
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-[var(--bg-dark-sidebar)] p-12 text-white lg:flex">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            background:
-              'radial-gradient(circle at 20% 20%, var(--brand-primary) 0%, transparent 45%), radial-gradient(circle at 80% 80%, var(--risk-red) 0%, transparent 40%)',
-          }}
-        />
-        <div className="relative z-10 flex items-center gap-3">
-          <BhbLogo variant="white" size={40} />
-          <span className="text-lg font-semibold">{gymConfig.gymName}</span>
-        </div>
+      <div className="ladder-bg relative hidden w-1/2 flex-col justify-between overflow-hidden bg-[var(--bg-dark-sidebar)] text-white lg:flex">
+        <div className="vendas" aria-hidden="true" />
+        <div className="flex flex-1 flex-col justify-between p-12">
+          <div className="flex items-center gap-3">
+            <BhbLogo variant="white" size={44} />
+            <span className="font-display text-xl font-bold uppercase tracking-wide">{gymConfig.gymName}</span>
+          </div>
 
-        <div className="relative z-10">
-          <h1 className="mb-2 font-display text-4xl font-bold leading-tight tracking-tight">{gymConfig.gymName}</h1>
-          <p className="mb-4 max-w-sm text-sm font-semibold uppercase tracking-wide text-[var(--brand-primary)]">
-            {gymConfig.tagline}
-          </p>
-          <p className="flex items-center gap-1.5 text-sm text-slate-400">
-            <MapPin strokeWidth={1.75} size={14} />
-            Engativá, Bogotá
-          </p>
-        </div>
+          <div>
+            <p className="eyebrow !text-[var(--brand-cyan)]">Panel del club</p>
+            <h1 className="mt-3 font-display text-6xl font-bold uppercase leading-[0.95] tracking-tight">
+              Más que un club,
+              <br />
+              una forma diferente
+              <br />
+              de vivir el boxeo
+            </h1>
+            <p className="mt-6 flex items-center gap-1.5 text-sm text-slate-400">
+              <MapPin strokeWidth={1.75} size={14} aria-hidden="true" />
+              Engativá, Bogotá
+            </p>
+          </div>
 
-        <p className="relative z-10 text-xs text-slate-500">
-          ERP & Gym Manager · hecho a la medida para academias de boxeo
-        </p>
+          <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">El poder de cambiar vidas</p>
+        </div>
       </div>
 
       <div className="flex w-full flex-1 items-center justify-center px-4 py-10 lg:w-1/2">
         <div className="w-full max-w-sm">
-          <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-8 shadow-sm">
-            <h1 className="mb-1 text-xl font-semibold text-slate-900 lg:hidden">{gymConfig.gymName}</h1>
-            <p className="mb-6 text-sm text-slate-500">Inicia sesión en tu cuenta</p>
+          <form onSubmit={handleSubmit} className="rounded-xl border border-[var(--line)] bg-white p-8">
+            <h1 className="page-title mb-4 lg:hidden">{gymConfig.gymName}</h1>
+            <h2 className="mb-1 font-display text-2xl font-bold text-[var(--ink)]">Entrar</h2>
+            <p className="mb-6 text-sm text-[var(--muted)]">Con el teléfono y la contraseña de tu cuenta.</p>
 
             <label htmlFor="login-phone" className="mb-1 block text-sm font-medium text-slate-700">Teléfono</label>
             <input

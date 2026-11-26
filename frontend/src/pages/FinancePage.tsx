@@ -1,3 +1,5 @@
+import EmptyState from '../components/ui/EmptyState'
+import { WrapsArt } from '../components/ui/illustrations'
 import { useEffect, useState } from 'react'
 import { Wallet, Receipt, Users2, TrendingUp, FileDown, Printer } from 'lucide-react'
 import { motion } from 'framer-motion'
@@ -90,7 +92,7 @@ export default function FinancePage() {
   if (!summary && error) {
     return (
       <div>
-        <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Finanzas</h1>
+        <h1 className="mb-6 page-title">Finanzas</h1>
         <LoadError what="las finanzas" error={error} onRetry={reload} />
       </div>
     )
@@ -124,7 +126,7 @@ export default function FinancePage() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">Finanzas</h1>
+        <h1 className="page-title">Finanzas</h1>
         <div className="flex gap-2 print:hidden">
           <motion.button
             whileTap={{ scale: 0.97 }}
@@ -199,10 +201,7 @@ export default function FinancePage() {
               )
             })}
             {vouchers.length === 0 && (
-              <div className="flex flex-col items-center gap-3 py-8 text-center text-slate-500">
-                <IconChip icon={Receipt} color="green" size="lg" />
-                <p className="text-sm">No hay comprobantes pendientes.</p>
-              </div>
+              <EmptyState art={WrapsArt} title="Todo al dia" description="Cuando un alumno suba un comprobante aparecera aqui para que lo revises." />
             )}
           </div>
         </Card>

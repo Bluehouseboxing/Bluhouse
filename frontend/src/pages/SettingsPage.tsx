@@ -229,7 +229,7 @@ export default function SettingsPage() {
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Configuracion</h1>
+      <h1 className="mb-6 page-title">Configuracion</h1>
 
       <div className="grid max-w-3xl gap-6">
         {/* Marca ------------------------------------------------------- */}

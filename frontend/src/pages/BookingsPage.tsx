@@ -1,5 +1,7 @@
+import EmptyState from '../components/ui/EmptyState'
+import { LadderArt } from '../components/ui/illustrations'
 import { useCallback, useMemo, useState } from 'react'
-import { CalendarClock, CalendarX, CheckCircle2, Clock3, Users } from 'lucide-react'
+import { CalendarClock, CheckCircle2, Clock3, Users } from 'lucide-react'
 import Card from '../components/ui/Card'
 import IconChip from '../components/ui/IconChip'
 import { SkeletonRow } from '../components/ui/Skeleton'
@@ -77,7 +79,7 @@ export default function BookingsPage() {
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Reservas</h1>
+      <h1 className="mb-6 page-title">Reservas</h1>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
@@ -91,10 +93,7 @@ export default function BookingsPage() {
           )}
           {classes.error && !classes.data && <LoadError what="las clases" error={classes.error} onRetry={classes.reload} />}
           {classes.data && byDay.length === 0 && (
-            <div className="flex flex-col items-center gap-3 py-8 text-center text-slate-500">
-              <IconChip icon={CalendarX} color="slate" size="lg" />
-              <p className="text-sm">Aun no hay clases publicadas para estos dias.</p>
-            </div>
+            <EmptyState art={LadderArt} title="Aun no hay clases publicadas" description="El club publica el horario del mes. Vuelve a mirar pronto." />
           )}
 
           <div className="space-y-5">

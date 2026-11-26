@@ -1,5 +1,7 @@
+import EmptyState from '../../components/ui/EmptyState'
+import { LadderArt } from '../../components/ui/illustrations'
 import { useCallback, useState } from 'react'
-import { CalendarClock, CalendarX, Clock, Phone, Users, Wallet } from 'lucide-react'
+import { CalendarClock, Clock, Phone, Users, Wallet } from 'lucide-react'
 import Card from '../../components/ui/Card'
 import IconChip from '../../components/ui/IconChip'
 import RiskBadge from '../../components/ui/RiskBadge'
@@ -35,7 +37,7 @@ export default function CoachHome({ userId, firstName }: { userId: string; first
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Buenos dias, {firstName} 👊</h1>
+      <h1 className="mb-6 page-title">Buenos dias, {firstName}</h1>
 
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -46,10 +48,7 @@ export default function CoachHome({ userId, firstName }: { userId: string; first
           {classes.isLoading && <Skeleton className="h-24 w-full" />}
           {classes.error && !classes.data && <LoadError what="tus clases" error={classes.error} onRetry={classes.reload} />}
           {classes.data && classes.data.length === 0 && (
-            <div className="flex flex-col items-center gap-3 py-6 text-center text-slate-500">
-              <IconChip icon={CalendarX} color="slate" size="lg" />
-              <p className="text-sm">No tienes clases programadas esta semana.</p>
-            </div>
+            <EmptyState art={LadderArt} title="Sin clases esta semana" description="Cuando el club publique el horario veras aqui tus clases." />
           )}
           {classes.data && classes.data.length > 0 && (
             <ul className="divide-y divide-slate-100">

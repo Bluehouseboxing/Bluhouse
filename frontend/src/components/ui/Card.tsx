@@ -2,22 +2,20 @@ import type { HTMLAttributes, ReactNode } from 'react'
 
 interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
-  /** Color de borde superior (4px) para KPI cards / banners semanticos. */
+  /** Color de la barra superior (4px, recta) para KPI cards / banners semanticos. */
   accentColor?: string
   /** Agrega affordance de "esto se puede clickear": elevacion + translado leve al hover. */
   interactive?: boolean
 }
 
-export default function Card({ children, accentColor, interactive = false, className = '', style, ...rest }: CardProps) {
+export default function Card({ children, accentColor, interactive = false, className = '', ...rest }: CardProps) {
   return (
     <div
-      className={`rounded-2xl bg-white p-5 shadow-sm ${interactive ? 'card-interactive' : ''} ${className}`}
-      style={{
-        ...style,
-        borderTop: accentColor ? `4px solid ${accentColor}` : undefined,
-      }}
+      className={`relative overflow-hidden rounded-xl border border-[var(--line)] bg-white p-5 ${interactive ? 'card-interactive' : ''} ${className}`}
       {...rest}
     >
+      {/* Barra recta (no un borde): un borde superior se curva en las esquinas redondeadas y se ve torcido. */}
+      {accentColor && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ background: accentColor }} />}
       {children}
     </div>
   )

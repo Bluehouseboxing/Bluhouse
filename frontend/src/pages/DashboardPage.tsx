@@ -32,6 +32,8 @@ import RiskBadge, { type RiskLevel } from '../components/ui/RiskBadge'
 import Avatar from '../components/ui/Avatar'
 import StarRating from '../components/ui/StarRating'
 import Skeleton, { SkeletonCard, SkeletonRow } from '../components/ui/Skeleton'
+import EmptyState from '../components/ui/EmptyState'
+import { GloveArt } from '../components/ui/illustrations'
 import LoadError from '../components/ui/LoadError'
 import { dashboardToPesos } from '../lib/apiTypes'
 import StudentHome from './dashboards/StudentHome'
@@ -120,7 +122,7 @@ function useCountUp(target: number, durationMs = 800) {
 function KpiValue({ value }: { value: number | string }) {
   const isNumeric = typeof value === 'number'
   const animated = useCountUp(isNumeric ? value : 0)
-  return <p className="mb-1 text-2xl font-semibold text-slate-900">{isNumeric ? animated : value}</p>
+  return <p className="num mb-1 text-3xl font-bold leading-none sm:text-4xl text-[var(--ink)]">{isNumeric ? animated : value}</p>
 }
 
 /** Grafica de barras liviana hecha a mano en SVG: evita instalar una libreria de charts. */
@@ -280,7 +282,7 @@ function AdminDashboard({ kpis }: { kpis: DemoDashboard }) {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
+        <h1 className="page-title">Dashboard</h1>
         {gymAverageRating !== null && (
           <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
             <Star strokeWidth={1.75} size={13} fill="var(--risk-yellow, #f59e0b)" stroke="var(--risk-yellow, #f59e0b)" />
@@ -342,10 +344,7 @@ function AdminDashboard({ kpis }: { kpis: DemoDashboard }) {
             ))}
           </div>
         ) : criticalStudents.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 py-8 text-center text-slate-500">
-            <IconChip icon={ShieldAlert} color="green" size="lg" />
-            <p className="text-sm">No hay alumnos en alerta roja.</p>
-          </div>
+          <EmptyState art={GloveArt} title="Nadie en alerta roja" description="Los alumnos que dejan de venir aparecen aqui para que los contactes a tiempo." />
         ) : (
           <div className="divide-y divide-slate-100">
             {criticalStudents.map((student) => (
@@ -469,7 +468,7 @@ function PartnerDashboard({ user, kpis }: { user: AuthUser; kpis: DemoDashboard 
     <div>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="page-title">
             Hola, {firstName}
           </h1>
           <p className="mt-1 text-sm text-slate-500">Reporte de socio · Blue House Boxing</p>
@@ -580,7 +579,7 @@ function CoachDashboard({ user }: { user: AuthUser }) {
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Buenos dias, {firstName} 👊</h1>
+      <h1 className="mb-6 page-title">Buenos dias, {firstName}</h1>
 
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <motion.div {...fadeUp(0)} className="lg:col-span-2">
@@ -760,7 +759,7 @@ function StudentDashboard({ user }: { user: AuthUser }) {
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Hola, {user.full_name.split(' ')[0]} 🥊</h1>
+      <h1 className="mb-6 page-title">Hola, {user.full_name.split(' ')[0]}</h1>
 
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <motion.div {...fadeUp(0)} className="lg:col-span-2">
@@ -908,7 +907,7 @@ export default function DashboardPage() {
   if (error && !kpis) {
     return (
       <div>
-        <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Inicio</h1>
+        <h1 className="mb-6 page-title">Inicio</h1>
         <LoadError what="el panel de inicio" error={error} onRetry={reload} />
       </div>
     )

@@ -141,7 +141,7 @@ export default function PaymentsPage() {
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Mis pagos</h1>
+      <h1 className="mb-6 page-title">Mis pagos</h1>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">

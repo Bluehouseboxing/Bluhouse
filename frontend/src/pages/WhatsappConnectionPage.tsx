@@ -17,7 +17,7 @@ export default function WhatsappConnectionPage() {
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Conexion WhatsApp</h1>
+      <h1 className="mb-6 page-title">Conexion WhatsApp</h1>
 
       {error && !status && <LoadError what="el estado de WhatsApp" error={error} onRetry={reload} />}
       {status === null && !error && <p className="text-sm text-slate-500">Consultando estado...</p>}

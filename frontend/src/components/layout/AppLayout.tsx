@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import Sidebar from './Sidebar'
+import BottomNav from './BottomNav'
 import NotificationBell from '../ui/NotificationBell'
 import gymConfig from '../../config/gym.config'
 
@@ -47,12 +48,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         {user?.mfa_setup_required && location.pathname !== '/perfil' && (
           <div role="status" className="flex flex-shrink-0 flex-wrap items-center gap-x-3 gap-y-1 bg-amber-50 px-4 py-2 text-sm text-amber-900 print:hidden">
             <ShieldAlert size={16} strokeWidth={1.75} aria-hidden="true" />
-            <span>Activa la verificacion en dos pasos: sin ella no puedes aprobar pagos ni cerrar el mes.</span>
+            <span>Activa la verificacion en dos pasos para aprobar pagos y cerrar el mes.</span>
             <Link to="/perfil" className="font-semibold underline">Activarla ahora</Link>
           </div>
         )}
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 print:overflow-visible print:p-0">
+        <main className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 print:overflow-visible print:p-0 lg:pb-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -67,6 +68,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </main>
       </div>
 
+      <BottomNav onOpenMenu={() => setMobileNavOpen(true)} />
     </div>
   )
 }

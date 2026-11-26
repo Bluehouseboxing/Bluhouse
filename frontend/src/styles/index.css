@@ -15,6 +15,17 @@
   --risk-green: #0a7a4b;
   --risk-yellow: #8a5a00;
   --risk-red: #b3261e;
+
+  /* Escala neutra con tinte azul de marca (no grises puros): tinta, texto secundario y lineas. */
+  --ink: #0b1030;
+  --muted: #55608a; /* 6,2:1 sobre blanco (AA) */
+  --line: #dfe4f2;
+
+  /* Vendas: las cuatro tiras de color de las manos de los alumnos, firma grafica del club (igual que la web). */
+  --venda-1: #0053cc;
+  --venda-2: #2c8a4b;
+  --venda-3: #ff6fb0;
+  --venda-4: #6c3df0;
 }
 
 :focus-visible {
@@ -77,4 +88,52 @@ body {
   border-radius: 9999px;
   filter: blur(60px);
   pointer-events: none;
+}
+
+
+/* ---------- Lenguaje grafico del club (compartido con la web publica) ---------- */
+
+.vendas {
+  height: 4px;
+  background: linear-gradient(90deg, var(--venda-1) 0 25%, var(--venda-2) 25% 50%, var(--venda-3) 50% 75%, var(--venda-4) 75% 100%);
+}
+
+/* Titulo de pagina: tipografia de cartel + una venda corta como subrayado. Un solo lugar para toda la app. */
+.page-title {
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-size: 1.875rem;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.page-title::after {
+  content: '';
+  display: block;
+  width: 2.75rem;
+  height: 4px;
+  margin-top: 0.5rem;
+  background: linear-gradient(90deg, var(--venda-1) 0 25%, var(--venda-2) 25% 50%, var(--venda-3) 50% 75%, var(--venda-4) 75% 100%);
+}
+
+/* Etiqueta pequena en mayusculas sobre una seccion o KPI. */
+.eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Cifras grandes: tipografia condensada de marca y digitos de ancho fijo para que las columnas no bailen. */
+.num {
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Piso de la sede: lineas blancas sobre fondo oscuro (motivo de la escalera de agilidad). */
+.ladder-bg {
+  background-image: repeating-linear-gradient(180deg, transparent 0 46px, rgba(255, 255, 255, 0.07) 46px 48px);
 }

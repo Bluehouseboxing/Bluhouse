@@ -1,3 +1,5 @@
+import EmptyState from '../components/ui/EmptyState'
+import { BellArt } from '../components/ui/illustrations'
 import { useState } from 'react'
 import { Swords, MapPin, Ticket } from 'lucide-react'
 import { motion } from 'framer-motion'
@@ -64,7 +66,7 @@ export default function EventsPage() {
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Eventos</h1>
+      <h1 className="mb-6 page-title">Eventos</h1>
 
       {error && !events && <LoadError what="los eventos" error={error} onRetry={reload} />}
 
@@ -84,10 +86,7 @@ export default function EventsPage() {
 
       {events !== null && events.length === 0 && (
         <Card className="max-w-sm">
-          <div className="flex flex-col items-center gap-3 py-8 text-center text-slate-500">
-            <IconChip icon={Swords} color="slate" size="lg" />
-            <p className="text-sm">No hay eventos proximos.</p>
-          </div>
+          <EmptyState art={BellArt} title="No hay eventos proximos" description="Cuando se programe una velada o un evento del club, lo veras aqui." />
         </Card>
       )}
 

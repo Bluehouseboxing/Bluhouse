@@ -1,10 +1,12 @@
+import EmptyState from '../components/ui/EmptyState'
+import { LadderArt } from '../components/ui/illustrations'
 import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Search,
   FileDown,
   Printer,
-  ShieldCheck,
+  
   History,
   Wallet,
   CalendarClock,
@@ -131,7 +133,7 @@ export default function AuditLogPage() {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">Bitacora de auditoria</h1>
+          <h1 className="page-title">Bitacora de auditoria</h1>
           <p className="mt-0.5 text-sm text-slate-500">
             Registro inmutable de quien hizo que, cuando y desde donde. Ninguna accion sensible (pagos, cierres,
             accesos) se puede borrar ni editar una vez queda registrada.
@@ -251,10 +253,7 @@ export default function AuditLogPage() {
             </div>
           )}
           {!isLoading && !error && filteredLog.length === 0 && (
-            <div className="flex flex-col items-center gap-3 py-10 text-center text-slate-500">
-              <IconChip icon={ShieldCheck} color="slate" size="lg" />
-              <p className="text-sm">No hay eventos que coincidan con el filtro.</p>
-            </div>
+            <EmptyState art={LadderArt} title="Sin eventos con este filtro" description="Prueba con otra categoria o con la busqueda vacia." />
           )}
         </Card>
       </PrintableReport>

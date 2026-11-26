@@ -31,7 +31,7 @@ export default function PartnerHome({ fullName }: { fullName: string }) {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">Hola, {firstName}</h1>
+        <h1 className="page-title">Hola, {firstName}</h1>
         <p className="mt-1 text-sm text-slate-500">Reporte de socio · Blue House Boxing · mes en curso</p>
       </div>
 

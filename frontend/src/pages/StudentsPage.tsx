@@ -1,3 +1,5 @@
+import EmptyState from '../components/ui/EmptyState'
+import { GloveArt } from '../components/ui/illustrations'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, AlertTriangle, Phone, CalendarClock, History, ShieldCheck, Users, FileDown, Printer } from 'lucide-react'
@@ -90,7 +92,7 @@ export default function StudentsPage() {
   return (
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">Alumnos</h1>
+        <h1 className="page-title">Alumnos</h1>
         <div className="flex gap-2 print:hidden">
           <motion.button
             whileTap={{ scale: 0.97 }}
@@ -222,10 +224,7 @@ export default function StudentsPage() {
             </div>
           )}
           {!isLoading && !error && filteredStudents.length === 0 && (
-            <div className="flex flex-col items-center gap-3 py-10 text-center text-slate-500">
-              <IconChip icon={Users} color="slate" size="lg" />
-              <p className="text-sm">No hay alumnos que coincidan con el filtro.</p>
-            </div>
+            <EmptyState art={GloveArt} title="Ningun alumno coincide" description="Ajusta el filtro o la busqueda para ver mas alumnos." />
           )}
         </Card>
       </PrintableReport>

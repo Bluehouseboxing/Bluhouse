@@ -1,6 +1,8 @@
 import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { CalendarClock, CalendarX, Dumbbell, Flame } from 'lucide-react'
+import { CalendarClock, Dumbbell, Flame } from 'lucide-react'
+import EmptyState from '../../components/ui/EmptyState'
+import { LadderArt } from '../../components/ui/illustrations'
 import Card from '../../components/ui/Card'
 import IconChip from '../../components/ui/IconChip'
 import RiskBadge from '../../components/ui/RiskBadge'
@@ -25,7 +27,7 @@ export default function StudentHome({ firstName }: { firstName: string }) {
   if (me.error && !me.data) {
     return (
       <div>
-        <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Hola, {firstName}</h1>
+        <h1 className="mb-6 page-title">Hola, {firstName}</h1>
         <LoadError what="tu membresia" error={me.error} onRetry={me.reload} />
       </div>
     )
@@ -37,7 +39,7 @@ export default function StudentHome({ firstName }: { firstName: string }) {
 
   return (
     <div>
-      <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Hola, {firstName} 🥊</h1>
+      <h1 className="mb-6 page-title">Hola, {firstName}</h1>
 
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2" accentColor={student ? `var(--risk-${student.risk.toLowerCase()})` : 'var(--brand-primary)'}>
@@ -100,10 +102,16 @@ export default function StudentHome({ firstName }: { firstName: string }) {
         {bookings.error && !bookings.data && <LoadError what="tus reservas" error={bookings.error} onRetry={bookings.reload} />}
         {bookings.isLoading && <Skeleton className="h-10 w-full" />}
         {bookings.data && bookings.data.length === 0 && (
-          <div className="flex flex-col items-center gap-3 py-6 text-center text-slate-500">
-            <IconChip icon={CalendarX} color="slate" size="lg" />
-            <p className="text-sm">No tienes clases reservadas.</p>
-          </div>
+          <EmptyState
+            art={LadderArt}
+            title="Aun no tienes clases reservadas"
+            description="Elige tu proxima clase y asegura tu cupo."
+            action={
+              <button type="button" onClick={() => navigate('/reservas')} className="min-h-[44px] rounded-lg bg-[var(--brand-primary)] px-5 text-sm font-medium text-white hover:opacity-90">
+                Ver clases
+              </button>
+            }
+          />
         )}
         {bookings.data && bookings.data.length > 0 && (
           <ul className="divide-y divide-slate-100">

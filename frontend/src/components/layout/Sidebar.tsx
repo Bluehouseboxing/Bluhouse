@@ -22,6 +22,7 @@ import Avatar from '../ui/Avatar'
 import gymConfig from '../../config/gym.config'
 import { useAuth, type Role } from '../../hooks/useAuth'
 import { useDemoDataActive } from '../../lib/demoMode'
+import { ROLE_LABEL_ES } from '../../lib/demoData'
 
 interface NavItem {
   to: string
@@ -60,11 +61,12 @@ function SidebarContent({ onClose }: { onClose: () => void }) {
 
   return (
     <>
+      <div className="vendas flex-shrink-0" aria-hidden="true" />
       <div className="flex items-center justify-between gap-2 px-5 py-6">
         <div className="flex items-center gap-2.5">
           <BhbLogo variant="white" size={32} />
           <div className="flex flex-col leading-tight">
-            <span className="font-display text-base font-semibold text-white">{gymConfig.gymName}</span>
+            <span className="font-display text-lg font-bold uppercase tracking-wide text-white">{gymConfig.gymName}</span>
             <span className="text-[11px] uppercase tracking-wider text-slate-400">{gymConfig.tagline}</span>
           </div>
         </div>
@@ -127,7 +129,7 @@ function SidebarContent({ onClose }: { onClose: () => void }) {
           <Avatar name={user.full_name} size={32} />
           <div className="min-w-0">
             <p className="truncate font-medium text-slate-300">{user.full_name}</p>
-            <p>{user.role}</p>
+            <p>{ROLE_LABEL_ES[user.role] ?? user.role}</p>
           </div>
         </div>
       )}
@@ -139,7 +141,7 @@ export default function Sidebar({ mobileOpen, onClose }: SidebarProps) {
   return (
     <>
       {/* Sidebar fija en desktop (oculta al imprimir/exportar PDF) */}
-      <aside className="hidden h-screen w-64 flex-shrink-0 flex-col bg-[var(--bg-dark-sidebar)] text-slate-300 print:hidden lg:static lg:flex">
+      <aside className="ladder-bg hidden h-screen w-64 flex-shrink-0 flex-col bg-[var(--bg-dark-sidebar)] text-slate-300 print:hidden lg:static lg:flex">
         <SidebarContent onClose={onClose} />
       </aside>
 
