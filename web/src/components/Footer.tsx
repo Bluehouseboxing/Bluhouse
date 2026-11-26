@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MapPin, MessageCircle } from "lucide-react";
 import { LogoFull } from "./Logo";
+import MotionToggle from "./MotionToggle";
 import { ADDRESS_LINE, INSTAGRAM_URL, MAPS_URL, SITE, waLink } from "@/lib/site";
 
 // lucide-react v1 ya no incluye íconos de marca: Instagram va como SVG propio.
@@ -16,54 +17,55 @@ function Instagram({ size = 16, className = "" }: { size?: number; className?: s
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-ink-2">
-      <div className="ropes" aria-hidden />
+    <footer className="on-dark bg-ink text-white">
+      <div className="vendas" aria-hidden />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_1fr_1fr]">
         <div>
           <LogoFull height={150} />
-          <p className="mt-5 max-w-xs text-sm text-slate-400">
+          <p className="mt-5 max-w-xs text-sm text-blue-100">
             Club premium de boxeo en Engativá, Bogotá. {SITE.tagline}
           </p>
         </div>
 
         <div>
-          <h2 className="font-display text-lg font-bold uppercase tracking-widest text-white">Explora</h2>
-          <ul className="mt-4 space-y-2 text-sm text-slate-400">
-            <li><Link className="hover:text-white" href="/#programas">Programas</Link></li>
-            <li><Link className="hover:text-white" href="/precios">Lista de precios</Link></li>
-            <li><Link className="hover:text-white" href="/bets">BETS · Preparación física</Link></li>
-            <li><Link className="hover:text-white" href="/boxeo-para-ninos">Boxeo para niños</Link></li>
-            <li><Link className="hover:text-white" href="/boxeo-engativa">Boxeo en Engativá</Link></li>
-            <li><Link className="hover:text-white" href="/herramientas/temporizador-de-boxeo">Temporizador de boxeo</Link></li>
+          <p className="font-display text-2xl font-black uppercase tracking-wider text-white">Explora</p>
+          <ul className="mt-4 space-y-2 text-sm text-blue-100">
+            <li><Link className="hover:text-cyan" href="/#programas">Programas</Link></li>
+            <li><Link className="hover:text-cyan" href="/precios">Lista de precios</Link></li>
+            <li><Link className="hover:text-cyan" href="/bets">BETS · Preparación física</Link></li>
+            <li><Link className="hover:text-cyan" href="/boxeo-para-ninos">Boxeo para niños</Link></li>
+            <li><Link className="hover:text-cyan" href="/boxeo-engativa">Boxeo en Engativá</Link></li>
+            <li><Link className="hover:text-cyan" href="/herramientas/temporizador-de-boxeo">Temporizador de boxeo</Link></li>
           </ul>
         </div>
 
         <div>
-          <h2 className="font-display text-lg font-bold uppercase tracking-widest text-white">Visítanos</h2>
-          <ul className="mt-4 space-y-3 text-sm text-slate-400">
+          <p className="font-display text-2xl font-black uppercase tracking-wider text-white">Visítanos</p>
+          <ul className="mt-4 space-y-3 text-sm text-blue-100">
             <li className="flex gap-2">
               <MapPin size={16} className="mt-0.5 shrink-0 text-cyan" aria-hidden />
-              <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-cyan">
                 {ADDRESS_LINE}
               </a>
             </li>
             <li className="flex gap-2">
               <MessageCircle size={16} className="mt-0.5 shrink-0 text-cyan" aria-hidden />
-              <a href={waLink()} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              <a href={waLink()} target="_blank" rel="noopener noreferrer" className="hover:text-cyan">
                 WhatsApp {SITE.phoneDisplay}
               </a>
             </li>
             <li className="flex gap-2">
               <Instagram size={16} className="mt-0.5 shrink-0 text-cyan" aria-hidden />
-              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-cyan">
                 @{SITE.instagram}
               </a>
             </li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/5 py-5 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} {SITE.name}. Dream · Train · Fight.
+      <div className="flex flex-col items-center justify-between gap-1 border-t border-white/5 px-4 py-3 text-xs text-blue-100 sm:flex-row sm:px-6">
+        <p>© {new Date().getFullYear()} {SITE.name}. Dream · Train · Fight.</p>
+        <MotionToggle />
       </div>
     </footer>
   );

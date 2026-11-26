@@ -2,6 +2,7 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.rate_limit import client_ip
 from app.core.deps import get_current_tenant
 from app.core.rate_limit import limiter
 from app.core.security import (
@@ -61,7 +62,7 @@ async def login(
         db,
         tenant_id=tenant.id,
         actor_user_id=user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
         action="LOGIN_SUCCESS",
         entity_type="User",
         entity_id=user.id,

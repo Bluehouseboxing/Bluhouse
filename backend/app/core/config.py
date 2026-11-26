@@ -23,6 +23,12 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: str = "http://localhost:5173"
 
+    # true solo detrás de un proxy de confianza (Railway): usa X-Forwarded-For para identificar al cliente.
+    TRUST_PROXY_HEADERS: bool = False
+
+    # /docs y /openapi.json solo si se pide de forma explícita (nunca en producción).
+    ENABLE_DOCS: bool = False
+
     @property
     def cors_origins_list(self) -> list[str]:
         return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]

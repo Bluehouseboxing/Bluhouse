@@ -19,15 +19,15 @@ export interface GymConfig {
 
 export const gymConfig: GymConfig = {
   gymName: 'Blue House Boxing',
-  brandPrimaryColor: '#1E4FEB',
-  brandNavyColor: '#0B1F4D',
-  workspaceBackgroundColor: '#EEF2FB',
-  logoUrl: '/favicon.svg',
+  brandPrimaryColor: '#0053CC',
+  brandNavyColor: '#0E1264',
+  workspaceBackgroundColor: '#F3F5FB',
+  logoUrl: '/brand/mark.svg',
   tagline: 'Dream · Train · Fight',
   address: 'Cl. 72A #74A-77, Piso 4, Engativá, Bogotá, Cundinamarca, Colombia',
   instagramHandle: '@bluehouse.boxing',
   instagramUrl: 'https://instagram.com/bluehouse.boxing',
-  whatsappUrl: 'https://wa.me/message/BKQMLJHH7NJDC1',
+  whatsappUrl: 'https://wa.me/573058166733',
 }
 
 export default gymConfig

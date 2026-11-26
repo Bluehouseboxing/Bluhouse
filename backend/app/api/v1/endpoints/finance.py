@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Reques
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.rate_limit import client_ip
 from app.core.security import CurrentUser, UserRole, require_roles
 from app.db.session import get_db
 from app.models.enums import PaymentMethod, PaymentSource, PaymentStatus
@@ -70,6 +71,11 @@ async def post_payment(
     # of letting FastAPI parse a JSON body into it) bypasses FastAPI's own
     # automatic 422 handling -- without this, a bad multipart form crashed
     # with an opaque 500 instead of a normal validation error.
+    # Un alumno solo registra pagos a su propio nombre; ignorar el payer_user_id del formulario evita
+    # que cargue pagos (y membresías) a la cuenta de otro.
+    if current_user.role == UserRole.STUDENT:
+        payer_user_id = current_user.id
+
     try:
         body = PaymentCreate(
             source=source,
@@ -93,7 +99,7 @@ async def post_payment(
         body=body,
         file_bytes=file_bytes,
         actor_user_id=current_user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return PaymentResponse.model_validate(payment)
 
@@ -122,7 +128,7 @@ async def post_payment_approve(
         payment_id=payment_id,
         body=body,
         actor_user_id=current_user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return PaymentResponse.model_validate(payment)
 
@@ -141,7 +147,7 @@ async def post_payment_reject(
         payment_id=payment_id,
         body=body,
         actor_user_id=current_user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return PaymentResponse.model_validate(payment)
 
@@ -163,7 +169,7 @@ async def post_expense(
         tenant_id=current_user.tenant_id,
         body=body,
         actor_user_id=current_user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return ExpenseResponse.model_validate(expense)
 
@@ -199,7 +205,7 @@ async def post_monthly_closing(
         period_start=body.period_start,
         period_end=body.period_end,
         closed_by_user_id=current_user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return MonthlyClosingResponse.model_validate(closing)
 

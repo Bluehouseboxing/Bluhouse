@@ -8,7 +8,7 @@ import Skeleton, { SkeletonCard, SkeletonRow } from '../components/ui/Skeleton'
 import PrintableReport, { printReport } from '../components/ui/PrintableReport'
 import { useToast } from '../components/ui/Toast'
 import { api } from '../lib/api'
-import { withDemoFallback } from '../lib/demoMode'
+import { DEMO_MODE, withDemoFallback } from '../lib/demoMode'
 import { downloadCsv } from '../lib/exportCsv'
 import { DEMO_FINANCE, type DemoFinanceSummary, type DemoVoucher } from '../lib/demoData'
 
@@ -48,25 +48,29 @@ export default function FinancePage() {
     ])
   }
 
-  // Aprobar/rechazar es solo visual en demo: el backend aun no expone PATCH /finance/vouchers/:id.
-  async function resolveVoucher(voucher: DemoVoucher, decision: 'APPROVED' | 'REJECTED') {
-    setResolvedVoucherIds((prev) => ({ ...prev, [voucher.id]: decision }))
-    showToast(
-      decision === 'APPROVED'
-        ? `Comprobante de ${voucher.student_name} aprobado.`
-        : `Comprobante de ${voucher.student_name} rechazado.`,
-      decision === 'APPROVED' ? 'success' : 'error',
-    )
+  // Aprobar un pago mueve dinero y extiende membresias: la UI solo se actualiza cuando el
+  // backend confirma. Antes se mostraba el exito primero y se tragaba el error, de modo que
+  // el dueño podia creer que aprobo un pago que nunca se registro. En modo demo no hay backend.
+  const [busyVoucherIds, setBusyVoucherIds] = useState<Record<string, boolean>>({})
 
-    // Best-effort igual que el Kanban del CRM: la UI ya se actualizo, y si
-    // el backend real esta disponible esto persiste la aprobacion de
-    // verdad (y en el caso de MEMBERSHIP, extiende la membresia del
-    // alumno). En modo demo el voucher.id no corresponde a un Payment
-    // real, asi que la llamada simplemente falla en silencio.
+  async function resolveVoucher(voucher: DemoVoucher, decision: 'APPROVED' | 'REJECTED') {
+    if (busyVoucherIds[voucher.id]) return
+    setBusyVoucherIds((prev) => ({ ...prev, [voucher.id]: true }))
     try {
-      await api.post(`/finance/payments/${voucher.id}/${decision === 'APPROVED' ? 'approve' : 'reject'}`, {})
+      if (!DEMO_MODE) {
+        await api.post(`/finance/payments/${voucher.id}/${decision === 'APPROVED' ? 'approve' : 'reject'}`, {})
+      }
+      setResolvedVoucherIds((prev) => ({ ...prev, [voucher.id]: decision }))
+      showToast(
+        decision === 'APPROVED'
+          ? `Comprobante de ${voucher.student_name} aprobado.`
+          : `Comprobante de ${voucher.student_name} rechazado.`,
+        decision === 'APPROVED' ? 'success' : 'error',
+      )
     } catch {
-      // silencioso a proposito, ver comentario arriba.
+      showToast(`No se pudo ${decision === 'APPROVED' ? 'aprobar' : 'rechazar'} el comprobante de ${voucher.student_name}. Intenta de nuevo.`, 'error')
+    } finally {
+      setBusyVoucherIds((prev) => ({ ...prev, [voucher.id]: false }))
     }
   }
 
@@ -165,7 +169,8 @@ export default function FinancePage() {
                       <motion.button
                         whileTap={{ scale: 0.97 }}
                         onClick={() => resolveVoucher(voucher, 'APPROVED')}
-                        className="flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-[var(--risk-green)] hover:text-[var(--risk-green)]"
+                        disabled={busyVoucherIds[voucher.id]}
+                        className="flex min-h-10 items-center gap-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-[var(--risk-green)] hover:text-[#0a7a4b] disabled:cursor-wait disabled:opacity-50"
                       >
                         <Check strokeWidth={1.75} size={12} />
                         Aprobar
@@ -173,7 +178,8 @@ export default function FinancePage() {
                       <motion.button
                         whileTap={{ scale: 0.97 }}
                         onClick={() => resolveVoucher(voucher, 'REJECTED')}
-                        className="flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-[var(--risk-red)] hover:text-[var(--risk-red)]"
+                        disabled={busyVoucherIds[voucher.id]}
+                        className="flex min-h-10 items-center gap-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-[var(--risk-red)] hover:text-[#b3261e] disabled:cursor-wait disabled:opacity-50"
                       >
                         <X strokeWidth={1.75} size={12} />
                         Rechazar

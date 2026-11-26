@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow, Barlow_Condensed } from "next/font/google";
+import { Archivo, Big_Shoulders } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -7,16 +7,17 @@ import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import JsonLd from "@/components/JsonLd";
 import { INSTAGRAM_URL, PROGRAMS, SITE } from "@/lib/site";
 
-const display = Barlow_Condensed({
+// Titulares: Big Shoulders (rótulo industrial de cartelera). Texto: Archivo.
+const display = Big_Shoulders({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-bc",
+  weight: ["700", "800", "900"],
+  variable: "--font-bs",
   display: "swap",
 });
-const body = Barlow({
+const body = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-b",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-ar",
   display: "swap",
 });
 
@@ -31,31 +32,20 @@ export const metadata: Metadata = {
   },
   description: DESCRIPTION,
   applicationName: SITE.name,
-  keywords: [
-    "boxeo Bogotá",
-    "clases de boxeo Bogotá",
-    "boxeo Engativá",
-    "gimnasio de boxeo Bogotá",
-    "boxeo para niños Bogotá",
-    "preparación física Bogotá",
-    "BETS Blue Elite Training System",
-  ],
   openGraph: {
     type: "website",
     locale: "es_CO",
     siteName: SITE.name,
     title: "Blue House Boxing | Más que un club, una forma diferente de vivir el boxeo",
     description: DESCRIPTION,
-    url: "/",
   },
   twitter: { card: "summary_large_image" },
-  alternates: { canonical: "/" },
   robots: { index: true, follow: true, googleBot: { "max-image-preview": "large", "max-snippet": -1 } },
   icons: { icon: "/brand/mark.svg" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#04061a",
+  themeColor: "#0e1264",
   width: "device-width",
   initialScale: 1,
 };
@@ -72,7 +62,6 @@ const gymJsonLd = {
   image: [`${SITE.url}/img/sede.webp`, `${SITE.url}/img/comunidad-dia.webp`],
   logo: `${SITE.url}/brand/logo.svg`,
   foundingDate: SITE.foundingDate,
-  priceRange: "$41.000 - $389.000",
   currenciesAccepted: "COP",
   address: {
     "@type": "PostalAddress",
@@ -105,14 +94,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a
           href="#contenido"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-cyan focus:px-4 focus:py-2 focus:text-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-cyan focus:px-4 focus:py-2 focus:text-ink focus:font-bold"
         >
           Saltar al contenido
         </a>
         <Header />
-        <main id="contenido">{children}</main>
+        <main id="contenido" tabIndex={-1} className="outline-none">{children}</main>
         <Footer />
-        <FloatingWhatsApp />
+        <aside aria-label="Contacto rápido"><FloatingWhatsApp /></aside>
         <JsonLd data={gymJsonLd} />
       </body>
     </html>

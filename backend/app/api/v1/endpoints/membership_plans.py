@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_tenant
+from app.core.rate_limit import client_ip
 from app.core.security import CurrentUser, UserRole, require_roles
 from app.db.session import get_db
 from app.models.tenant import Tenant
@@ -45,7 +46,7 @@ async def create_plan_route(
         tenant_id=current_user.tenant_id,
         body=body,
         actor_user_id=current_user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return MembershipPlanResponse.model_validate(plan)
 
@@ -66,6 +67,6 @@ async def update_plan_route(
         plan_id=plan_id,
         body=body,
         actor_user_id=current_user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return MembershipPlanResponse.model_validate(plan)

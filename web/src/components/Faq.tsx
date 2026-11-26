@@ -2,31 +2,33 @@ import { Plus } from "lucide-react";
 import JsonLd from "./JsonLd";
 import { FAQ } from "@/lib/site";
 
-export default function Faq() {
+export default function Faq({ withSchema = false }: { withSchema?: boolean }) {
   return (
     <>
-      <div className="divide-y divide-white/10 rounded-2xl border border-white/10">
+      <div className="border-t-2 border-navy">
         {FAQ.map((item) => (
-          <details key={item.q} className="group px-5 py-1 sm:px-6">
-            <summary className="flex items-center justify-between gap-4 py-4 font-display text-xl font-bold uppercase tracking-wide text-white">
+          <details key={item.q} className="group border-b-2 border-navy">
+            <summary className="flex min-h-14 items-center justify-between gap-4 py-4 font-display text-2xl font-black uppercase leading-tight text-navy">
               {item.q}
-              <Plus size={20} className="shrink-0 text-cyan transition-transform group-open:rotate-45" aria-hidden />
+              <Plus size={26} className="shrink-0 text-royal transition-transform group-open:rotate-45" aria-hidden />
             </summary>
-            <p className="pb-5 text-slate-300">{item.a}</p>
+            <p className="max-w-2xl pb-6 text-lg text-body">{item.a}</p>
           </details>
         ))}
       </div>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: FAQ.map((f) => ({
-            "@type": "Question",
-            name: f.q,
-            acceptedAnswer: { "@type": "Answer", text: f.a },
-          })),
-        }}
-      />
+      {withSchema && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: FAQ.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          }}
+        />
+      )}
     </>
   );
 }

@@ -14,19 +14,16 @@ export default function CtaBand({
   message = "Hola, quiero empezar a entrenar en Blue House Boxing.",
 }: Props) {
   return (
-    <section className="relative overflow-hidden bg-royal">
-      <div
-        aria-hidden
-        className="absolute inset-0 opacity-30"
-        style={{ background: "radial-gradient(60% 120% at 80% 0%, #019eff 0%, transparent 60%)" }}
-      />
-      <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center">
+    <section className="on-royal cut-t relative bg-royal text-white [--cut:3.5rem]">
+      <div aria-hidden className="absolute inset-y-0 left-0 hidden w-1/4 bg-navy [clip-path:polygon(0_0,100%_0,60%_100%,0_100%)] md:block" />
+      <div className="vendas absolute inset-x-0 bottom-0" aria-hidden />
+      <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 pb-16 pt-28 sm:px-6 md:flex-row md:items-center">
         <div>
-          <h2 className="font-display text-4xl font-extrabold uppercase leading-none text-white sm:text-5xl">{title}</h2>
-          <p className="mt-3 max-w-xl text-blue-100">{text}</p>
+          <h2 className="font-display text-6xl font-black uppercase leading-[0.9] sm:text-8xl">{title}</h2>
+          <p className="mt-4 max-w-xl text-lg text-blue-50">{text}</p>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className="btn bg-white text-navy hover:bg-ice">
+        <div className="flex flex-col gap-4 sm:flex-row md:flex-col lg:flex-row">
+          <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className="btn btn-white">
             <MessageCircle size={18} aria-hidden /> Escribir por WhatsApp
           </a>
           <Link href="/precios" className="btn btn-ghost">

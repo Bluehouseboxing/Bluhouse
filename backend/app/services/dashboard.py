@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.timezone import BOGOTA, today_bogota
 from app.models.crm import Lead
 from app.models.class_session import ClassSession
 from app.models.enums import PaymentStatus, RiskLevel, UserRole
@@ -21,8 +22,8 @@ from app.services.finance import get_finance_summary
 
 
 async def _leads_created_in(db: AsyncSession, *, tenant_id: uuid.UUID, start: date, end: date) -> int:
-    start_dt = datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc)
-    end_dt = datetime.combine(end, datetime.max.time(), tzinfo=timezone.utc)
+    start_dt = datetime.combine(start, datetime.min.time(), tzinfo=BOGOTA)
+    end_dt = datetime.combine(end, datetime.max.time(), tzinfo=BOGOTA)
     return (
         await db.execute(
             select(func.count())
@@ -33,8 +34,8 @@ async def _leads_created_in(db: AsyncSession, *, tenant_id: uuid.UUID, start: da
 
 
 async def _revenue_in(db: AsyncSession, *, tenant_id: uuid.UUID, start: date, end: date) -> int:
-    start_dt = datetime.combine(start, datetime.min.time(), tzinfo=timezone.utc)
-    end_dt = datetime.combine(end, datetime.max.time(), tzinfo=timezone.utc)
+    start_dt = datetime.combine(start, datetime.min.time(), tzinfo=BOGOTA)
+    end_dt = datetime.combine(end, datetime.max.time(), tzinfo=BOGOTA)
     return (
         await db.execute(
             select(func.coalesce(func.sum(Payment.amount_cents), 0)).where(
@@ -54,7 +55,7 @@ def _pct_change(current: int, previous: int) -> float:
 
 
 async def get_dashboard_summary(db: AsyncSession, *, tenant_id: uuid.UUID) -> dict:
-    today = date.today()
+    today = today_bogota()
     period_start = date(today.year, today.month, 1)
     next_month = date(today.year + 1, 1, 1) if today.month == 12 else date(today.year, today.month + 1, 1)
     period_end = next_month - timedelta(days=1)
@@ -76,8 +77,8 @@ async def get_dashboard_summary(db: AsyncSession, *, tenant_id: uuid.UUID) -> di
         )
     ).scalar_one()
 
-    classes_today_start = datetime.combine(today, datetime.min.time(), tzinfo=timezone.utc)
-    classes_today_end = datetime.combine(today, datetime.max.time(), tzinfo=timezone.utc)
+    classes_today_start = datetime.combine(today, datetime.min.time(), tzinfo=BOGOTA)
+    classes_today_end = datetime.combine(today, datetime.max.time(), tzinfo=BOGOTA)
     classes_today = (
         await db.execute(
             select(func.count())

@@ -42,14 +42,14 @@ function Stepper({
   max: number;
 }) {
   return (
-    <div className="glass rounded-xl p-3 text-center">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">{label}</p>
+    <div className="glass p-3 text-center">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-100">{label}</p>
       <div className="mt-2 flex items-center justify-between gap-2">
         <button
           type="button"
           aria-label={`Menos ${label}`}
           onClick={() => onChange(Math.max(min, value - step))}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 text-white hover:bg-white/10"
+          className="flex h-10 w-10 items-center justify-center border-2 border-white/40 text-white hover:bg-white/10"
         >
           <Minus size={16} aria-hidden />
         </button>
@@ -58,7 +58,7 @@ function Stepper({
           type="button"
           aria-label={`Más ${label}`}
           onClick={() => onChange(Math.min(max, value + step))}
-          className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 text-white hover:bg-white/10"
+          className="flex h-10 w-10 items-center justify-center border-2 border-white/40 text-white hover:bg-white/10"
         >
           <Plus size={16} aria-hidden />
         </button>
@@ -195,7 +195,7 @@ export default function RoundTimer() {
 
   const total = phase === "warmup" ? WARMUP_SEC : phase === "rest" ? cfg.restSec : cfg.roundSec;
   const progress = phase === "idle" || phase === "done" ? 0 : 1 - left / total;
-  const tone_ = phase === "rest" ? "text-cyan" : phase === "warmup" ? "text-amber-300" : "text-white";
+  const tone_ = phase === "rest" ? "text-cyan" : phase === "warmup" ? "text-cyan" : "text-white";
   const label =
     phase === "idle" ? "Listo" : phase === "warmup" ? "Prepárate" : phase === "rest" ? "Descanso" : phase === "done" ? "¡Terminaste!" : `Round ${round} / ${cfg.rounds}`;
 
@@ -213,7 +213,7 @@ export default function RoundTimer() {
               setPhase("idle");
               setRound(1);
             }}
-            className="rounded-full border border-white/15 px-4 py-2 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10 disabled:opacity-40"
+            className="border-2 border-white/40 px-4 py-2 text-sm font-bold uppercase tracking-wider text-white transition-colors hover:bg-white/10 disabled:opacity-40"
           >
             {p.label}
           </button>
@@ -221,7 +221,7 @@ export default function RoundTimer() {
       </div>
 
       <div
-        className={`glass relative mt-6 overflow-hidden rounded-3xl p-8 text-center ${
+        className={`glass relative mt-6 overflow-hidden p-8 text-center ${
           phase === "rest" ? "ring-1 ring-cyan/60" : phase === "round" ? "ring-1 ring-white/30" : ""
         }`}
         role="timer"

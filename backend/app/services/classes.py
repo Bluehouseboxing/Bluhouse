@@ -2,6 +2,8 @@ import calendar
 import uuid
 from datetime import date, datetime, timedelta, timezone
 
+from app.core.timezone import BOGOTA, today_bogota
+
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -206,20 +208,20 @@ async def generate_sessions_from_templates(
     ClassSession.template_id.
 
     Simplification: `start_time` on the template is combined with each
-    calendar date and stored as UTC. A real multi-timezone deployment would
-    need the tenant's IANA timezone here; single-tenant Colombia doesn't."""
+    calendar date and interpreted in America/Bogota (antes se guardaba como UTC y
+    "06:00" quedaba a la 1:00 a.m. de Bogotá)."""
 
     templates = await list_class_templates(db, tenant_id=tenant_id, active_only=True)
     if not templates:
         return 0, 0
 
-    today = date.today()
+    today = today_bogota()
     horizon = today + timedelta(weeks=weeks_ahead)
 
     existing_query = select(ClassSession.template_id, ClassSession.starts_at).where(
         ClassSession.tenant_id == tenant_id,
         ClassSession.template_id.isnot(None),
-        ClassSession.starts_at >= datetime.combine(today, datetime.min.time(), tzinfo=timezone.utc),
+        ClassSession.starts_at >= datetime.combine(today, datetime.min.time(), tzinfo=BOGOTA),
     )
     existing_pairs = {(tid, starts_at) for tid, starts_at in (await db.execute(existing_query)).all()}
 
@@ -238,7 +240,7 @@ async def generate_sessions_from_templates(
         current = current + timedelta(days=days_ahead)
 
         while current <= window_end:
-            starts_at = datetime.combine(current, template.start_time, tzinfo=timezone.utc)
+            starts_at = datetime.combine(current, template.start_time, tzinfo=BOGOTA)
             ends_at = starts_at + timedelta(minutes=template.duration_minutes)
 
             if (template.id, starts_at) in existing_pairs:
@@ -289,7 +291,7 @@ async def get_schedule_compliance(db: AsyncSession, *, tenant_id: uuid.UUID) -> 
     el aviso urgente al entrenador/dueno; forzar el bloqueo real (ej. no
     dejar operar sin publicar) seria una decision de producto a futuro."""
 
-    today = date.today()
+    today = today_bogota()
     last_day_of_month = calendar.monthrange(today.year, today.month)[1]
     deadline = date(today.year, today.month, last_day_of_month) - timedelta(days=2)
 
@@ -311,8 +313,8 @@ async def get_schedule_compliance(db: AsyncSession, *, tenant_id: uuid.UUID) -> 
                 .where(
                     ClassSession.tenant_id == tenant_id,
                     ClassSession.program == program,
-                    ClassSession.starts_at >= datetime.combine(next_month_start, datetime.min.time(), tzinfo=timezone.utc),
-                    ClassSession.starts_at <= datetime.combine(next_month_end, datetime.max.time(), tzinfo=timezone.utc),
+                    ClassSession.starts_at >= datetime.combine(next_month_start, datetime.min.time(), tzinfo=BOGOTA),
+                    ClassSession.starts_at <= datetime.combine(next_month_end, datetime.max.time(), tzinfo=BOGOTA),
                 )
             )
         ).scalar_one()

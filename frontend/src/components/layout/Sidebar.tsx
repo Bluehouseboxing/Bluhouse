@@ -1,4 +1,19 @@
-import { Sparkles, X } from 'lucide-react'
+import {
+  CalendarCheck,
+  CalendarDays,
+  LayoutDashboard,
+  MessageCircle,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  Trophy,
+  User,
+  Users,
+  Wallet,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { NavLink } from 'react-router-dom'
 import BhbLogo from '../ui/BhbLogo'
@@ -10,29 +25,23 @@ import { useDemoDataActive } from '../../lib/demoMode'
 interface NavItem {
   to: string
   label: string
-  /** Emoji nativo en vez de icono de linea: a 18px un trazo fino se ve
-      plano/ilegible incluso con chip de color -- el emoji ya trae su
-      propio color e ilustracion, se lee de inmediato y le da mas caracter
-      a la marca (el guante de boxeo para Clases, por ejemplo). */
-  emoji: string
+  /** Icono de linea unico (lucide), mismo trazo en todo el menu: consistente entre sistemas. */
+  icon: LucideIcon
   roles?: Role[]
-  /** Clases literales (no interpoladas) para el chip de fondo detras del
-      emoji -- un color distinto por seccion ayuda a ubicarse de un vistazo. */
-  chip: string
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/dashboard', label: 'Dashboard', emoji: '📊', chip: 'bg-blue-500/20' },
-  { to: '/clases', label: 'Calendario', emoji: '🗓️', chip: 'bg-teal-500/20' },
-  { to: '/reservas', label: 'Reservas', emoji: '📅', chip: 'bg-purple-500/20' },
-  { to: '/alumnos', label: 'Alumnos', emoji: '🧑‍🤝‍🧑', roles: ['SUPERADMIN', 'PARTNER', 'COACH'], chip: 'bg-emerald-500/20' },
-  { to: '/crm', label: 'CRM', emoji: '🎯', roles: ['SUPERADMIN', 'COACH'], chip: 'bg-rose-500/20' },
-  { to: '/finanzas', label: 'Finanzas', emoji: '💰', roles: ['SUPERADMIN', 'PARTNER'], chip: 'bg-amber-500/20' },
-  { to: '/eventos', label: 'Eventos', emoji: '🏆', chip: 'bg-fuchsia-500/20' },
-  { to: '/whatsapp', label: 'Conexion WhatsApp', emoji: '💬', roles: ['SUPERADMIN'], chip: 'bg-green-500/20' },
-  { to: '/auditoria', label: 'Auditoria', emoji: '🧾', roles: ['SUPERADMIN'], chip: 'bg-slate-500/20' },
-  { to: '/configuracion', label: 'Configuracion', emoji: '⚙️', roles: ['SUPERADMIN'], chip: 'bg-sky-500/20' },
-  { to: '/perfil', label: 'Mi Perfil', emoji: '👤', chip: 'bg-slate-500/20' },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/clases', label: 'Calendario', icon: CalendarDays },
+  { to: '/reservas', label: 'Reservas', icon: CalendarCheck },
+  { to: '/alumnos', label: 'Alumnos', icon: Users, roles: ['SUPERADMIN', 'PARTNER', 'COACH'] },
+  { to: '/crm', label: 'CRM', icon: Target, roles: ['SUPERADMIN', 'COACH'] },
+  { to: '/finanzas', label: 'Finanzas', icon: Wallet, roles: ['SUPERADMIN', 'PARTNER'] },
+  { to: '/eventos', label: 'Eventos', icon: Trophy },
+  { to: '/whatsapp', label: 'Conexión WhatsApp', icon: MessageCircle, roles: ['SUPERADMIN'] },
+  { to: '/auditoria', label: 'Auditoría', icon: ShieldCheck, roles: ['SUPERADMIN'] },
+  { to: '/configuracion', label: 'Configuración', icon: Settings, roles: ['SUPERADMIN'] },
+  { to: '/perfil', label: 'Mi perfil', icon: User },
 ]
 
 interface SidebarProps {
@@ -43,7 +52,7 @@ interface SidebarProps {
 function SidebarContent({ onClose }: { onClose: () => void }) {
   const { user } = useAuth()
   const demoDataActive = useDemoDataActive()
-  const showDemoBadge = demoDataActive || Boolean(user?.isDemo)
+  const showDemoBadge = demoDataActive
 
   const visibleItems = NAV_ITEMS.filter((item) => !item.roles || (user && item.roles.includes(user.role)))
 
@@ -54,7 +63,7 @@ function SidebarContent({ onClose }: { onClose: () => void }) {
           <BhbLogo variant="white" size={32} />
           <div className="flex flex-col leading-tight">
             <span className="font-display text-base font-semibold text-white">{gymConfig.gymName}</span>
-            <span className="text-[10px] uppercase tracking-wide text-slate-500">{gymConfig.tagline}</span>
+            <span className="text-[11px] uppercase tracking-wider text-slate-400">{gymConfig.tagline}</span>
           </div>
         </div>
         <button
@@ -68,7 +77,7 @@ function SidebarContent({ onClose }: { onClose: () => void }) {
       </div>
 
       {showDemoBadge && (
-        <div className="mx-4 mb-3 flex items-center gap-1.5 rounded-full bg-[var(--brand-primary)]/15 px-3 py-1.5 text-xs font-medium text-[var(--brand-primary)]">
+        <div className="mx-4 mb-3 flex items-center gap-1.5 rounded-full bg-[var(--brand-primary)]/15 px-3 py-1.5 text-xs font-medium text-[var(--brand-cyan)]">
           <Sparkles strokeWidth={1.75} size={12} />
           Modo demo
         </div>
@@ -80,7 +89,7 @@ function SidebarContent({ onClose }: { onClose: () => void }) {
           fondo blanco de la pagina. min-h-0 es necesario para que un hijo
           flex con overflow realmente se encoja en vez de forzar al padre. */}
       <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2">
-        {visibleItems.map(({ to, label, emoji, chip }) => (
+        {visibleItems.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
@@ -89,24 +98,20 @@ function SidebarContent({ onClose }: { onClose: () => void }) {
             className={({ isActive }) =>
               `group flex items-center gap-3 rounded-lg border-l-[3px] py-2 pl-2.5 pr-3 text-sm transition-colors ${
                 isActive
-                  ? 'border-[var(--brand-primary)] bg-white/5 text-white'
-                  : 'border-transparent text-slate-400 hover:bg-white/5 hover:text-white'
+                  ? 'border-[var(--brand-cyan)] bg-white/5 text-white'
+                  : 'border-transparent text-slate-300 hover:bg-white/5 hover:text-white'
               }`
             }
           >
             {({ isActive }) => (
               <>
-                {/* Chip de color detras del emoji -- el emoji ya trae su
-                    propio color/forma, no necesita tratamiento adicional de
-                    stroke. El item activo se distingue por el anillo de
-                    marca y el fondo mas saturado. */}
                 <span
                   aria-hidden="true"
-                  className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg text-lg leading-none transition-all group-hover:opacity-100 ${chip} ${
-                    isActive ? 'opacity-100 ring-2 ring-[var(--brand-primary)]/50' : 'opacity-90'
+                  className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg transition-colors ${
+                    isActive ? 'bg-[var(--brand-primary)] text-white' : 'bg-white/5 text-slate-300 group-hover:text-white'
                   }`}
                 >
-                  {emoji}
+                  <Icon strokeWidth={1.75} size={18} />
                 </span>
                 {label}
               </>
@@ -116,7 +121,7 @@ function SidebarContent({ onClose }: { onClose: () => void }) {
       </nav>
 
       {user && (
-        <div className="flex items-center gap-2.5 border-t border-white/10 px-5 py-4 text-xs text-slate-500">
+        <div className="flex items-center gap-2.5 border-t border-white/10 px-5 py-4 text-xs text-slate-400">
           <Avatar name={user.full_name} size={32} />
           <div className="min-w-0">
             <p className="truncate font-medium text-slate-300">{user.full_name}</p>

@@ -11,6 +11,7 @@ from datetime import date
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.timezone import today_bogota
 from app.models.enums import UserRole
 from app.models.membership import Membership
 from app.models.user import StudentProfile, User
@@ -45,7 +46,7 @@ async def list_students(db: AsyncSession, *, tenant_id: uuid.UUID) -> list[dict]
         ).all()
         expiry_by_student = dict(expiry_rows)
 
-    today = date.today()
+    today = today_bogota()
     students: list[dict] = []
     for user, profile in rows:
         expires_on = expiry_by_student.get(user.id)

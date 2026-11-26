@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.rate_limit import client_ip
 from app.core.deps import get_current_tenant
 from app.core.rate_limit import limiter
 from app.db.session import get_db
@@ -25,6 +26,6 @@ async def registro(
         db,
         tenant_id=tenant.id,
         body=body,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return OnboardingResponse(id=str(user.id), role=user.role.value, full_name=user.full_name)

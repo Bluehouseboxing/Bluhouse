@@ -4,6 +4,8 @@
 const API_BASE_URL: string =
   import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
 
+export const AUTH_EXPIRED_EVENT = 'auth:expired'
+
 export class ApiError extends Error {
   status: number
   body: unknown
@@ -21,16 +23,20 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   skipAuthRetry?: boolean
 }
 
-let refreshPromise: Promise<boolean> | null = null
+/** 'ok' = sesion renovada; 'denied' = el servidor rechazo el refresh (401/403: sesion perdida);
+ *  'error' = fallo de red o 5xx (NO se cierra la sesion por un tropiezo temporal). */
+type RefreshOutcome = 'ok' | 'denied' | 'error'
 
-async function tryRefresh(): Promise<boolean> {
+let refreshPromise: Promise<RefreshOutcome> | null = null
+
+async function tryRefresh(): Promise<RefreshOutcome> {
   if (!refreshPromise) {
     refreshPromise = fetch(`${API_BASE_URL}/auth/refresh`, {
       method: 'POST',
       credentials: 'include',
     })
-      .then((res) => res.ok)
-      .catch(() => false)
+      .then((res): RefreshOutcome => (res.ok ? 'ok' : res.status === 401 || res.status === 403 ? 'denied' : 'error'))
+      .catch((): RefreshOutcome => 'error')
       .finally(() => {
         refreshPromise = null
       })
@@ -55,8 +61,14 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
   if (response.status === 401 && !skipAuthRetry && path !== '/auth/refresh') {
     const refreshed = await tryRefresh()
-    if (refreshed) {
+    if (refreshed === 'ok') {
       return request<T>(path, { ...options, skipAuthRetry: true })
+    }
+    // Refresh fallido: la sesion expiro de verdad. Se avisa a toda la app (AuthProvider
+    // la cierra y ProtectedRoute manda a /login) en vez de dejar pantallas rotas.
+    // /auth/login y /auth/me devuelven 401 de forma esperada, no cuentan como expiracion.
+    if (refreshed === 'denied' && path !== '/auth/login' && path !== '/auth/me') {
+      window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT))
     }
   }
 

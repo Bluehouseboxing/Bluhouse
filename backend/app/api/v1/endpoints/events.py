@@ -5,6 +5,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_tenant
+from app.core.rate_limit import client_ip
 from app.core.security import CurrentUser, UserRole, get_current_user, require_roles
 from app.db.session import get_db
 from app.models.tenant import Tenant
@@ -115,7 +116,7 @@ async def buy_ticket_route(
         buyer_phone_e164=body.buyer_phone_e164,
         buyer_full_name=body.buyer_full_name,
         buyer_user_id=body.buyer_user_id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return EventTicketResponse.model_validate(ticket)
 
@@ -157,7 +158,7 @@ async def scan_ticket_route(
         tenant_id=tenant.id,
         qr_payload=body.qr_payload,
         scanned_by_user_id=current_user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return ScanTicketResponse(
         buyer_full_name=result.buyer_full_name,

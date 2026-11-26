@@ -1,26 +1,30 @@
+import { lazy, Suspense } from 'react'
 import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/layout/AppLayout'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import { AuthProvider } from './hooks/useAuth'
 import { ToastProvider } from './components/ui/Toast'
-import LandingPage from './pages/LandingPage'
-import GymLandingPage from './pages/GymLandingPage'
-import LoginPage from './pages/LoginPage'
-import RegistroPage from './pages/RegistroPage'
-import DashboardPage from './pages/DashboardPage'
-import ClassesPage from './pages/ClassesPage'
-import BookingsPage from './pages/BookingsPage'
-import StudentsPage from './pages/StudentsPage'
-import CrmPage from './pages/CrmPage'
-import FinancePage from './pages/FinancePage'
-import EventsPage from './pages/EventsPage'
-import WhatsappConnectionPage from './pages/WhatsappConnectionPage'
-import ProfilePage from './pages/ProfilePage'
-import SettingsPage from './pages/SettingsPage'
-import AuditLogPage from './pages/AuditLogPage'
 
-function Protected({ children, roles }: { children: ReactNode; roles?: Parameters<typeof ProtectedRoute>[0]['allowedRoles'] }) {
+// El sitio publico vive ahora en /web (Next.js). Este bundle es solo el aplicativo interno,
+// y cada pagina se carga bajo demanda para que el coach en el celular descargue lo minimo.
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const RegistroPage = lazy(() => import('./pages/RegistroPage'))
+const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const ClassesPage = lazy(() => import('./pages/ClassesPage'))
+const BookingsPage = lazy(() => import('./pages/BookingsPage'))
+const StudentsPage = lazy(() => import('./pages/StudentsPage'))
+const CrmPage = lazy(() => import('./pages/CrmPage'))
+const FinancePage = lazy(() => import('./pages/FinancePage'))
+const EventsPage = lazy(() => import('./pages/EventsPage'))
+const WhatsappConnectionPage = lazy(() => import('./pages/WhatsappConnectionPage'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage'))
+const SettingsPage = lazy(() => import('./pages/SettingsPage'))
+const AuditLogPage = lazy(() => import('./pages/AuditLogPage'))
+
+type AllowedRoles = Parameters<typeof ProtectedRoute>[0]['allowedRoles']
+
+function Protected({ children, roles }: { children: ReactNode; roles?: AllowedRoles }) {
   return (
     <ProtectedRoute allowedRoles={roles}>
       <AppLayout>{children}</AppLayout>
@@ -28,78 +32,40 @@ function Protected({ children, roles }: { children: ReactNode; roles?: Parameter
   )
 }
 
+function PageFallback() {
+  return (
+    <div role="status" aria-live="polite" className="flex h-screen items-center justify-center text-sm text-slate-600">
+      Cargando…
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <ToastProvider>
-      <Routes>
-        {/* "/" ahora es el sitio publico del gimnasio (lo que ve cualquier
-            visitante o prospecto) -- pedido explicito del dueño. "/gimnasio"
-            se mantiene como alias para no romper links existentes que ya
-            apuntaban ahi. La vieja portada de venta del software se movio a
-            "/propuesta" (sigue publica, para presentarla a inversionistas/socios). */}
-        <Route path="/" element={<GymLandingPage />} />
-        <Route path="/gimnasio" element={<GymLandingPage />} />
-        <Route path="/propuesta" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/registro" element={<RegistroPage />} />
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/registro" element={<RegistroPage />} />
 
-        <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
-        <Route path="/clases" element={<Protected><ClassesPage /></Protected>} />
-        <Route path="/reservas" element={<Protected><BookingsPage /></Protected>} />
-        <Route
-          path="/alumnos"
-          element={
-            <Protected roles={['SUPERADMIN', 'PARTNER', 'COACH']}>
-              <StudentsPage />
-            </Protected>
-          }
-        />
-        <Route
-          path="/crm"
-          element={
-            <Protected roles={['SUPERADMIN', 'COACH']}>
-              <CrmPage />
-            </Protected>
-          }
-        />
-        <Route
-          path="/finanzas"
-          element={
-            <Protected roles={['SUPERADMIN', 'PARTNER']}>
-              <FinancePage />
-            </Protected>
-          }
-        />
-        <Route path="/eventos" element={<Protected><EventsPage /></Protected>} />
-        <Route
-          path="/whatsapp"
-          element={
-            <Protected roles={['SUPERADMIN']}>
-              <WhatsappConnectionPage />
-            </Protected>
-          }
-        />
-        <Route path="/perfil" element={<Protected><ProfilePage /></Protected>} />
-        <Route
-          path="/configuracion"
-          element={
-            <Protected roles={['SUPERADMIN']}>
-              <SettingsPage />
-            </Protected>
-          }
-        />
-        <Route
-          path="/auditoria"
-          element={
-            <Protected roles={['SUPERADMIN']}>
-              <AuditLogPage />
-            </Protected>
-          }
-        />
+            <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
+            <Route path="/clases" element={<Protected><ClassesPage /></Protected>} />
+            <Route path="/reservas" element={<Protected><BookingsPage /></Protected>} />
+            <Route path="/alumnos" element={<Protected roles={['SUPERADMIN', 'PARTNER', 'COACH']}><StudentsPage /></Protected>} />
+            <Route path="/crm" element={<Protected roles={['SUPERADMIN', 'COACH']}><CrmPage /></Protected>} />
+            <Route path="/finanzas" element={<Protected roles={['SUPERADMIN', 'PARTNER']}><FinancePage /></Protected>} />
+            <Route path="/eventos" element={<Protected><EventsPage /></Protected>} />
+            <Route path="/whatsapp" element={<Protected roles={['SUPERADMIN']}><WhatsappConnectionPage /></Protected>} />
+            <Route path="/perfil" element={<Protected><ProfilePage /></Protected>} />
+            <Route path="/configuracion" element={<Protected roles={['SUPERADMIN']}><SettingsPage /></Protected>} />
+            <Route path="/auditoria" element={<Protected roles={['SUPERADMIN']}><AuditLogPage /></Protected>} />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+            {/* Antiguas rutas publicas: ahora las atiende el sitio nuevo. Quien llegue aqui entra al ERP. */}
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </Suspense>
       </ToastProvider>
     </AuthProvider>
   )

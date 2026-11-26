@@ -1,0 +1,64 @@
+# Pendientes priorizados (de las auditorías de seguridad, accesibilidad y producto)
+
+Lo ya corregido está cubierto por pruebas automáticas. Esto es lo que **falta**, en orden.
+
+## Hallazgos de la revisión de seguridad que requieren decisión del club (backend)
+- **Pagar un plan distinto extiende la membresía vigente** sin cambiar su plan (`services/finance.py`
+  `_extend_or_create_membership`): quien tiene un plan ilimitado y paga un bono de 1 entrenamiento extiende el
+  ilimitado; quien tiene un bono y compra un ilimitado sigue limitado. Definir la regla (¿crear una membresía nueva?
+  ¿rechazar bonos con ilimitado vigente?).
+- **`enrolled_programs` está vacío para todos** (el registro no lo llena), así que la regla “solo reservas clases de tu
+  programa” hoy no se aplica a nadie. Poblarlo al aprobar el pago (derivado del plan) y, para Kids, negar por defecto.
+- **IP real tras Railway:** `client_ip` toma la última entrada de `X-Forwarded-For` solo con `TRUST_PROXY_HEADERS=true`.
+  Verificar en Railway qué cabecera agrega el edge antes de activarla; el audit log ya usa la misma función.
+- `media_file_key` va directo a Baileys como URL: si algún día lo controla un usuario, validar `https` y lista de hosts.
+- `amount_cents` sin tope superior en el formulario de pagos (un valor > 2^63 da 500).
+
+## Antes de usar el ERP con dinero real (backend)
+1. **Pagos:** validar que `payer_user_id` y `membership_plan_id` pertenezcan al tenant; hash SHA-256 del comprobante
+   con índice único (el mismo pantallazo no sirve para varios pagos); `Idempotency-Key` para evitar doble envío;
+   decidir si el monto debe igualar el precio del plan.
+2. **Comprobantes:** leer el archivo en streaming con tope (hoy `read()` sin límite), validar y re-codificar con Pillow
+   (polyglots, bombas de descompresión, EXIF), subir a S3 fuera del event loop y exponer URL prefirmada para que el
+   admin VEA el comprobante antes de aprobar (hoy aprueba a ciegas).
+3. **Autenticación:** mismo tiempo de respuesta si el teléfono no existe; no revelar que la contraseña es válida al pedir
+   MFA; bloqueo por cuenta; anti-replay de TOTP; cifrar `totp_secret`; refresh con rotación, detección de reuso y
+   revocación en logout; exigir MFA al SUPERADMIN.
+4. **Tenant:** resolver el tenant desde el usuario (no “el primer tenant” en caché global); validar tenant en todos los
+   FK (`coach_id`, `buyer_user_id`, joins de finanzas); considerar RLS en Postgres.
+5. **Concurrencia:** bloquear siempre `ClassSession` antes que `Booking` (hoy cancelar y promover a la vez puede dar
+   deadlock); `waitlist_position` con secuencia; índice único parcial (clase, alumno) para reservas activas.
+6. **Cierres mensuales:** validar que las participaciones sumen 10000 puntos básicos, ordenar socios, impedir periodos
+   solapados y gastos retroactivos en periodos cerrados.
+7. **Zona horaria:** las clases ya generadas antes de este cambio se guardaron como UTC; regenerarlas o migrarlas.
+   Añadir `UNIQUE(template_id, starts_at)` para que el cron y el botón no dupliquen.
+8. **Una `SECRET_KEY` por uso** (JWT, Fernet, HMAC del QR, cifrado de sesión de WhatsApp).
+9. **Migraciones:** el `downgrade` de la migración inicial no elimina los tipos ENUM.
+
+## WhatsApp engine
+- Corregido: columnas `to_phone_e164` / `text_body` (antes leía columnas inexistentes).
+- Falta: `UNIQUE(tenant_id, label)` en `whatsapp_sessions` (el `ON CONFLICT` lo exige), `TENANT_ID` UUID real,
+  recuperar jobs `PROCESSING` tras un crash, reconexión que actualice el socket del outbox, no imprimir el QR en logs.
+
+## ERP (frontend)
+- **Modo demo retirado:** el login y el selector de roles demo ya no existen y `VITE_DEMO_MODE` está en `false` también en
+  desarrollo. Queda código muerto por borrar: `lib/demoData.ts` (se usa aún para los tipos y como valor de respaldo en
+  las páginas) y `withDemoFallback`; hay que migrar esos tipos a `types/` y borrar los datos de ejemplo.
+- Con datos reales, una carga fallida muestra un aviso, pero la pantalla sigue en esqueleto: falta `useResource` con
+  estados de error y reintento en cada página.
+- Corregido: demo apagado por defecto, aprobación de pagos con confirmación real, sesión expirada, rutas con carga
+  diferida, marca oficial, login accesible, service worker network-first.
+- Falta: check-in del coach contra `POST /bookings/{id}/check-in` (hoy es local), `GET /bookings/me` y
+  `GET /classes/{id}/roster` en el backend, vista agenda móvil “Hoy/Mañana”, barra inferior móvil, focus-trap en
+  `Modal`, `<tr>` de alumnos operable con teclado, hook `useResource` con estados de error/reintento, botones de 44 px
+  para el coach, vencimientos con enlace `wa.me`, pantalla de cola de comprobantes con la imagen.
+
+## Sitio público
+- Corregido: OG/Twitter por página, URL de producción segura, caché de medios, menú móvil, contraste, foco, pausa de
+  animaciones, JSON-LD, sitemap con fechas.
+- Falta (imprescindible antes de publicar): política de tratamiento de datos (Ley 1581/2012), autorización de los
+  padres para imágenes de niños, horarios reales, Google Business Profile + Search Console, fotos reales de los
+  entrenadores, analítica sin cookies con evento de clic en WhatsApp.
+- Después: leer planes y horarios desde `/public/v1/plans` y `/public/v1/schedule` con ISR; páginas locales
+  (`/horarios`, `/entrenadores`, boxeo para mujeres/principiantes); reseñas reales de Google; blog.
+- Calidad de medios: pedir videos horizontales 1080p y fotos originales (las actuales son de WhatsApp, 576×1024).

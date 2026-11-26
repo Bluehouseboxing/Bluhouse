@@ -26,12 +26,16 @@ Cada precio sale de la lista oficial del club; al cambiar un valor se actualizan
 
 ## Medios
 
-`public/media/*.mp4` son clips de ~0,6–1,2 MB (sin audio, H.264) con póster `.webp`. Reemplázalos por los originales
-(no los comprimidos de WhatsApp) y re-codifica con ffmpeg, por ejemplo:
+`public/media/*.mp4` son clips de ~2 MB (sin audio, H.264) con póster `.webp`. Hoy salen de videos de WhatsApp:
+**verticales de 576×1024** (el archivo trae rotación en metadatos), así que están a resolución nativa, sin agrandar.
+El hero va a pantalla completa en móvil y desktop (en desktop se recorta y agranda, por eso lleva degradado y trama para disimular la suavidad).
+Cuando lleguen originales en 1080p o más, re-codifica con ffmpeg, por ejemplo:
 
 ```bash
-ffmpeg -ss 14 -t 10 -i original.mp4 -an -vf "scale=854:-2,fps=24" -c:v libx264 -crf 28 -preset slow -movflags +faststart -pix_fmt yuv420p public/media/hero.mp4
+ffmpeg -ss 14 -t 10 -i original.mp4 -an -c:v libx264 -crf 24 -preset slow -profile:v high -movflags +faststart -pix_fmt yuv420p public/media/hero.mp4
 ```
+
+Con footage **horizontal** 1080p se puede volver a un hero a pantalla completa en desktop.
 
 ## Pendiente / fase 2
 

@@ -1,8 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { createElement } from 'react'
-import { api, ApiError } from '../lib/api'
-import { DEMO_USERS } from '../lib/demoData'
+import { api, ApiError, AUTH_EXPIRED_EVENT } from '../lib/api'
 
 export type Role = 'SUPERADMIN' | 'PARTNER' | 'COACH' | 'STUDENT'
 
@@ -10,8 +9,6 @@ export interface AuthUser {
   id: string
   role: Role
   full_name: string
-  /** true cuando la sesion fue iniciada con uno de los botones de "Modo demo" del login, sin pasar por el backend. */
-  isDemo?: boolean
 }
 
 interface LoginPayload {
@@ -24,8 +21,6 @@ interface AuthContextValue {
   user: AuthUser | null
   isLoading: boolean
   login: (payload: LoginPayload) => Promise<AuthUser>
-  /** Entra sin backend como uno de los usuarios de ejemplo (ver demoData.ts), para fluir en una demo/presentacion. */
-  loginDemo: (role: Role) => void
   logout: () => Promise<void>
 }
 
@@ -43,32 +38,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setIsLoading(false))
   }, [])
 
+  // Sesion expirada en cualquier llamada: cerrar la sesion local .
+  useEffect(() => {
+    const onExpired = () => setUser(null)
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired)
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired)
+  }, [])
+
   const login = useCallback(async (payload: LoginPayload) => {
     const loggedInUser = await api.post<AuthUser>('/auth/login', payload)
     setUser(loggedInUser)
     return loggedInUser
   }, [])
 
-  const loginDemo = useCallback((role: Role) => {
-    setUser(DEMO_USERS[role])
-  }, [])
-
   const logout = useCallback(async () => {
-    // Una sesion demo nunca llego a crear cookies en el backend: no hay nada que invalidar ahi.
-    if (user?.isDemo) {
-      setUser(null)
-      return
-    }
     try {
       await api.post('/auth/logout')
     } finally {
       setUser(null)
     }
-  }, [user])
+  }, [])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, isLoading, login, loginDemo, logout }),
-    [user, isLoading, login, loginDemo, logout],
+    () => ({ user, isLoading, login, logout }),
+    [user, isLoading, login, logout],
   )
 
   return createElement(AuthContext.Provider, { value }, children)

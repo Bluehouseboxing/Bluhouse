@@ -4,14 +4,14 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        // Una sola familia tipografica (Plus Jakarta Sans) para toda la app;
-        // "display" es un alias semantico para titulos/hero, mismo archivo de
-        // fuente, sin descargar una segunda familia.
-        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        // Marca oficial: Barlow Condensed para titulos/KPIs, Barlow para el cuerpo.
+        sans: ['Barlow', 'system-ui', 'sans-serif'],
+        display: ['"Barlow Condensed"', '"Arial Narrow"', 'sans-serif'],
       },
       colors: {
         brand: 'var(--brand-primary)',
+        'brand-cyan': 'var(--brand-cyan)',
+        'brand-navy': 'var(--brand-navy)',
         'bg-dark-sidebar': 'var(--bg-dark-sidebar)',
         'bg-light-workspace': 'var(--bg-light-workspace)',
         'risk-green': 'var(--risk-green)',

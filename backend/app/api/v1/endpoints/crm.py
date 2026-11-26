@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.rate_limit import client_ip
 from app.core.security import CurrentUser, UserRole, require_roles
 from app.db.session import get_db
 from app.models.enums import LeadStatus
@@ -43,7 +44,7 @@ async def post_lead(
         tenant_id=current_user.tenant_id,
         body=body,
         actor_user_id=current_user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return LeadResponse.model_validate(lead)
 
@@ -62,7 +63,7 @@ async def patch_lead_status(
         lead_id=lead_id,
         new_status=body.status,
         actor_user_id=current_user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return LeadResponse.model_validate(lead)
 
@@ -79,6 +80,6 @@ async def post_quote(
         tenant_id=current_user.tenant_id,
         body=body,
         actor_user_id=current_user.id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return QuoteResponse.model_validate(quote)

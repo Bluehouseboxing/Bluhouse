@@ -1,29 +1,34 @@
 @import "tailwindcss";
 
-/* Paleta oficial (LOGO_BLUE_HOUSE.pdf): #0e1264 · #0053cc · #019eff */
+/*
+  Dirección visual: CARTELERA DE PELEA.
+  Sale del póster de precios del club (franjas inclinadas, azul sobre blanco), del piso de caucho negro con
+  líneas blancas de la sede y de las vendas de colores de los alumnos. Campos planos de color, cortes
+  diagonales, esquinas rectas. Sin vidrio, sin brillos, sin tarjetas redondeadas.
+  Paleta oficial (LOGO_BLUE_HOUSE.pdf): #0e1264 · #0053cc · #019eff.
+*/
 @theme inline {
-  --color-ink: #04061a;
-  --color-ink-2: #080b2b;
+  --color-ink: #070a1f;
+  --color-mat: #0c0e1c;
   --color-navy: #0e1264;
   --color-royal: #0053cc;
   --color-cyan: #019eff;
-  --color-ice: #e8f3ff;
-  --font-display: var(--font-bc), "Arial Narrow", Impact, sans-serif;
-  --font-sans: var(--font-b), system-ui, sans-serif;
-}
-
-:root {
-  color-scheme: dark;
+  --color-paper: #f3f5fb;
+  --color-line: #cfd6ea;
+  --color-body: #2a3157;
+  --font-display: var(--font-bs), "Arial Narrow", Impact, sans-serif;
+  --font-sans: var(--font-ar), system-ui, sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  scroll-padding-bottom: 5rem;
 }
 
 body {
-  background: var(--color-ink);
-  color: #dbe6ff;
+  background: var(--color-paper);
+  color: var(--color-body);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -31,153 +36,216 @@ body {
 
 ::selection {
   background: var(--color-cyan);
-  color: #fff;
+  color: var(--color-ink);
 }
 
-/* ---------- Utilidades de marca ---------- */
-.font-display {
-  font-family: var(--font-display);
-  letter-spacing: 0.01em;
-}
-
-/* Etiqueta "ROUND 01": cada sección es un round */
-.round-tag {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  font-size: 0.8rem;
-  color: var(--color-cyan);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-.round-tag::before {
-  content: "";
-  width: 2.25rem;
-  height: 2px;
-  background: linear-gradient(90deg, var(--color-cyan), transparent);
-}
-
-/* Cuerdas del ring como separador */
-.ropes {
-  height: 14px;
-  background:
-    linear-gradient(var(--color-cyan), var(--color-cyan)) 0 0 / 100% 2px no-repeat,
-    linear-gradient(#fff, #fff) 0 6px / 100% 2px no-repeat,
-    linear-gradient(var(--color-royal), var(--color-royal)) 0 12px / 100% 2px no-repeat;
-  opacity: 0.5;
-}
-
-.glass {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
-  border: 1px solid rgb(255 255 255 / 0.09);
-  backdrop-filter: blur(8px);
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 0.5rem;
-  padding: 0.85rem 1.5rem;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
-  min-height: 48px;
-}
-.btn:active {
-  transform: translateY(1px);
-}
-.btn-primary {
-  background: var(--color-cyan);
-  color: #031029;
-  box-shadow: 0 0 0 0 rgb(1 158 255 / 0.5);
-}
-.btn-primary:hover {
-  background: #33b3ff;
-  box-shadow: 0 8px 30px -6px rgb(1 158 255 / 0.55);
-}
-.btn-ghost {
-  border: 1px solid rgb(255 255 255 / 0.28);
-  color: #fff;
-}
-.btn-ghost:hover {
-  background: rgb(255 255 255 / 0.08);
-}
-
-/* Foco visible accesible */
 :focus-visible {
-  outline: 2px solid var(--color-cyan);
+  outline: 3px solid var(--color-cyan);
   outline-offset: 3px;
-  border-radius: 4px;
+}
+.on-dark :focus-visible,
+.on-royal :focus-visible {
+  outline-color: #fff;
 }
 
-/* ---------- Revelado al hacer scroll (CSS puro, cero JS) ---------- */
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.005em;
+  }
+
+  /* Etiqueta de sección: "// PROGRAMAS". No numera nada: solo nombra. */
+  .eyebrow {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-royal);
+    display: inline-flex;
+    gap: 0.6rem;
+  }
+  .eyebrow::before {
+    content: "//";
+    letter-spacing: -0.05em;
+  }
+  .on-dark .eyebrow,
+  .eyebrow.is-dark {
+    color: var(--color-cyan);
+  }
+
+  /* Cortes diagonales de los campos de color (como las franjas del póster) */
+  .cut-b {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut, 3rem)), 0 100%);
+  }
+  .cut-t {
+    clip-path: polygon(0 var(--cut, 3rem), 100% 0, 100% 100%, 0 100%);
+  }
+  .cut-tb {
+    clip-path: polygon(0 var(--cut, 3rem), 100% 0, 100% calc(100% - var(--cut, 3rem)), 0 100%);
+  }
+  .slant-frame {
+    clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%);
+  }
+
+  /* Vendas: las cuatro tiras de color que usan los alumnos en las manos */
+  .vendas {
+    height: 6px;
+    background: linear-gradient(
+      90deg,
+      #0053cc 0 25%,
+      #2c8a4b 25% 50%,
+      #ff6fb0 50% 75%,
+      #6c3df0 75% 100%
+    );
+  }
+
+  /* Botones: paralelogramo plano. El fondo inclinado va en ::before para que el foco quede visible. */
+  .btn {
+    --btn-bg: var(--color-royal);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.8rem 1.9rem;
+    min-height: 48px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--btn-bg);
+    transform: skewX(-12deg);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover::before {
+    transform: skewX(-12deg) translateY(-2px);
+  }
+  .btn:active::before {
+    transform: skewX(-12deg) translateY(1px);
+  }
+  .btn-primary {
+    --btn-bg: var(--color-royal);
+    color: #fff;
+  }
+  .btn-cyan {
+    --btn-bg: var(--color-cyan);
+    color: var(--color-ink);
+  }
+  .btn-white {
+    --btn-bg: #fff;
+    color: var(--color-navy);
+  }
+  .btn-ghost {
+    --btn-bg: transparent;
+    color: currentColor;
+  }
+  .btn-ghost::before {
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+  .btn-ghost:hover::before {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  /* Sobre fondo oscuro (usado por el temporizador): superficie plana, sin vidrio */
+  .glass {
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .round-tag {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    color: var(--color-cyan);
+    display: inline-flex;
+    gap: 0.6rem;
+  }
+
+  /* Boleto de entrada: el bono de entrenamientos */
+  .stub {
+    position: relative;
+    background: #fff;
+    border: 2px solid var(--color-navy);
+  }
+  .stub::before,
+  .stub::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    margin-top: -11px;
+    border-radius: 50%;
+    background: var(--color-paper);
+    border: 2px solid var(--color-navy);
+  }
+  .stub::before {
+    left: -12px;
+    clip-path: inset(0 0 0 50%);
+  }
+  .stub::after {
+    right: -12px;
+    clip-path: inset(0 50% 0 0);
+  }
+
+  /* Escalera de agilidad pintada en el piso de la sede */
+  .ladder {
+    width: 4.5rem;
+    border: 3px solid rgb(255 255 255 / 0.85);
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0 2.4rem,
+      rgb(255 255 255 / 0.85) 2.4rem calc(2.4rem + 3px)
+    );
+  }
+}
+
+/* ---------- Revelado al hacer scroll (CSS puro; solo si hay movimiento permitido) ---------- */
 @keyframes reveal-up {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(24px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: reveal-up linear both;
-    animation-timeline: view();
-    animation-range: entry 5% entry 40%;
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 35%;
+    }
   }
-}
-
-@keyframes shimmer {
-  to {
-    background-position: 200% center;
-  }
-}
-.text-shine {
-  background: linear-gradient(100deg, #fff 30%, var(--color-cyan) 50%, #fff 70%) 0 / 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shimmer 6s linear infinite;
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 38s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
-  }
   html {
     scroll-behavior: auto;
-  }
-  .text-shine {
-    animation: none;
-    color: #fff;
-    background: none;
   }
   .reveal {
     animation: none !important;
   }
 }
 
-/* details/summary del FAQ y del menú móvil */
+/* Botón "Pausar animaciones" (WCAG 2.2.2) */
+html[data-motion="off"] .reveal {
+  animation: none !important;
+}
+
 details > summary {
   list-style: none;
   cursor: pointer;

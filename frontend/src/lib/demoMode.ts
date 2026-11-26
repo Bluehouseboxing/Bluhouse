@@ -1,9 +1,12 @@
 import { useSyncExternalStore } from 'react'
 
-// Modo demo: ON por defecto para que la app "funcione sola" al clonar el repo
-// y presentarla sin backend disponible. Se apaga en produccion real con
-// VITE_DEMO_MODE=false (variable de entorno en Vercel).
-export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE !== 'false'
+// Modo demo: SOLO si se pide de forma explicita (VITE_DEMO_MODE=true, ver
+// .env.development). Antes estaba activo por defecto y un fallo del backend en
+// produccion mostraba datos falsos como si fueran reales; ahora el default es
+// "real": si la API falla, la UI muestra el error en vez de inventar datos.
+export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true'
+
+export const DATA_LOAD_FAILED_EVENT = 'data:load-failed'
 
 type Listener = () => void
 
@@ -46,7 +49,13 @@ export async function withDemoFallback<T>(
   timeoutMs = 2500,
 ): Promise<T> {
   if (!DEMO_MODE) {
-    return fetchReal()
+    try {
+      return await fetchReal()
+    } catch (error) {
+      // Datos reales o nada: se avisa al usuario (ToastProvider escucha este evento) y se propaga el error.
+      window.dispatchEvent(new CustomEvent(DATA_LOAD_FAILED_EVENT))
+      throw error
+    }
   }
 
   try {

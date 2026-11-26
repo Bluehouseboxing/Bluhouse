@@ -5,6 +5,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.timezone import BOGOTA, today_bogota
 from app.models.finance import Expense, MonthlyClosing, Payment
 from app.models.enums import MembershipStatus, PaymentSource, PaymentStatus, RiskLevel, UserRole
 from app.models.membership import Membership, MembershipPlan
@@ -192,7 +193,7 @@ async def _extend_or_create_membership(
     if student is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student profile not found")
 
-    today = date.today()
+    today = today_bogota()
     existing = (
         await db.execute(
             select(Membership)
@@ -365,12 +366,12 @@ async def get_finance_summary(db: AsyncSession, *, tenant_id: uuid.UUID) -> dict
     match exactly what FinancePage.tsx already renders (same field names
     the frontend used for its demo data), so no adapter is needed there."""
 
-    today = date.today()
+    today = today_bogota()
     period_start = date(today.year, today.month, 1)
     next_month = date(today.year + 1, 1, 1) if today.month == 12 else date(today.year, today.month + 1, 1)
     period_end = next_month - timedelta(days=1)
-    period_start_dt = datetime.combine(period_start, datetime.min.time(), tzinfo=timezone.utc)
-    period_end_dt = datetime.combine(period_end, datetime.max.time(), tzinfo=timezone.utc)
+    period_start_dt = datetime.combine(period_start, datetime.min.time(), tzinfo=BOGOTA)
+    period_end_dt = datetime.combine(period_end, datetime.max.time(), tzinfo=BOGOTA)
 
     payments_revenue = (
         await db.execute(
@@ -423,8 +424,8 @@ async def get_finance_summary(db: AsyncSession, *, tenant_id: uuid.UUID) -> dict
     revenue_by_day = []
     for i in range(6, -1, -1):
         day = today - timedelta(days=i)
-        day_start = datetime.combine(day, datetime.min.time(), tzinfo=timezone.utc)
-        day_end = datetime.combine(day, datetime.max.time(), tzinfo=timezone.utc)
+        day_start = datetime.combine(day, datetime.min.time(), tzinfo=BOGOTA)
+        day_end = datetime.combine(day, datetime.max.time(), tzinfo=BOGOTA)
         day_total = (
             await db.execute(
                 select(func.coalesce(func.sum(Payment.amount_cents), 0)).where(

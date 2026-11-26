@@ -4,17 +4,32 @@
 
 /* Valores por defecto; main.tsx los sobreescribe en runtime desde gym.config.ts
    para que el color de marca sea dinamico (multi-tenant) sin recompilar. */
+/* Paleta oficial (LOGO_BLUE_HOUSE.pdf). --brand-primary es #0053cc porque pasa
+   contraste AA (6,7:1) sobre blanco; el cian #019eff solo va sobre fondos oscuros. */
 :root {
-  --brand-primary: #1e4feb;
-  --brand-navy: #0b1f4d;
-  --bg-dark-sidebar: #0a0a0f;
-  /* Tinte navy sutil en vez de blanco plano generico -- el mismo espiritu
-     de marca que el hero de la portada, solo mucho mas claro para no pelear
-     con el contenido financiero/tablas. Configurable en vivo en Ajustes. */
-  --bg-light-workspace: #eef2fb;
-  --risk-green: #10b981;
-  --risk-yellow: #f59e0b;
-  --risk-red: #ef4444;
+  --brand-primary: #0053cc;
+  --brand-cyan: #019eff;
+  --brand-navy: #0e1264;
+  --bg-dark-sidebar: #070a2a;
+  --bg-light-workspace: #f3f5fb;
+  --risk-green: #0a7a4b;
+  --risk-yellow: #8a5a00;
+  --risk-red: #b3261e;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-cyan);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @keyframes risk-pulse {
@@ -33,7 +48,7 @@
 
 body {
   background-color: var(--bg-light-workspace);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: Barlow, system-ui, -apple-system, sans-serif;
 }
 
 @layer components {

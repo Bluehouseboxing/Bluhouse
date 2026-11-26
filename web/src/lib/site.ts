@@ -4,10 +4,22 @@
 //  - la config del ERP (dirección, Instagram)
 // Fase 2: reemplazar PROGRAMS/PACKS por una lectura de la API (Railway) con revalidación ISR.
 
+function resolveSiteUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
+  if (explicit) return explicit.replace(/\/$/, "");
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (vercelProd) return `https://${vercelProd}`;
+  // Evita publicar canonical/sitemap/JSON-LD apuntando a localhost.
+  if (process.env.VERCEL_ENV === "production") {
+    throw new Error("Falta NEXT_PUBLIC_SITE_URL: defínela en Vercel (Project Settings → Environment Variables).");
+  }
+  return "http://localhost:3000";
+}
+
 export const SITE = {
   name: "Blue House Boxing",
   shortName: "Blue House",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  url: resolveSiteUrl(),
   tagline: "El poder de cambiar vidas.",
   foundingDate: "2023-08-28",
   whatsapp: "573058166733",

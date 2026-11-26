@@ -1,31 +1,29 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import RoundTimer from "@/components/RoundTimer";
-import SectionHeading from "@/components/SectionHeading";
+import PageHeader from "@/components/PageHeader";
 import CtaBand from "@/components/CtaBand";
 import JsonLd from "@/components/JsonLd";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "Temporizador de boxeo online (rounds y descanso)",
   description:
     "Temporizador de rounds de boxeo gratis: configura rounds, duración y descanso, con campana y aviso de 10 segundos. Por Blue House Boxing, Bogotá.",
-  alternates: { canonical: "/herramientas/temporizador-de-boxeo" },
-};
+  path: "/herramientas/temporizador-de-boxeo",
+});
 
 export default function TimerPage() {
   return (
     <>
-      <section className="mx-auto max-w-6xl px-4 pb-16 pt-32 sm:px-6">
-        <SectionHeading
-          as="h1"
-          round="01"
-          eyebrow="Herramienta gratis"
-          align="center"
-          title="Temporizador de rounds"
-          intro="Configura rounds, duración y descanso. Suena la campana al iniciar y terminar, y un aviso a los 10 segundos. Úsalo en tu casa, en el parque o donde entrenes."
-        />
+      <PageHeader
+        eyebrow="Herramienta gratis"
+        title="Temporizador de rounds"
+        intro="Configura rounds, duración y descanso. Suena la campana al iniciar y terminar, y un aviso a los 10 segundos. Úsalo en tu casa, en el parque o donde entrenes."
+      />
+      <section className="on-dark cut-b -mt-14 bg-mat px-4 pb-32 pt-24 text-white [--cut:3.5rem] sm:px-6">
         <RoundTimer />
-        <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-slate-400">
+        <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-blue-100">
           Tip: sube el volumen. La pantalla se mantiene encendida mientras corre el temporizador en los navegadores compatibles.
         </p>
       </section>

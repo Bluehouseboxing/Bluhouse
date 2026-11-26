@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { preload } from "react-dom";
-import { ArrowRight, MapPin, MessageCircle } from "lucide-react";
+import { ArrowRight, Check, MapPin, MessageCircle, Minus } from "lucide-react";
+import { pageMeta } from "@/lib/seo";
 import VideoLoop from "@/components/VideoLoop";
 import SectionHeading from "@/components/SectionHeading";
 import { PackTable, ProgramCards } from "@/components/Pricing";
@@ -10,37 +12,58 @@ import Faq from "@/components/Faq";
 import CtaBand from "@/components/CtaBand";
 import { ADDRESS_LINE, INSTAGRAM_URL, MAPS_URL, PHILOSOPHY, SITE, TEAM, waLink } from "@/lib/site";
 
-const WORDS = ["Disciplina", "Trabajo inteligente", "Resultados", "Pasión", "Comunidad", "Exclusividad"];
+export const metadata: Metadata = pageMeta({
+  title: "Blue House Boxing | Club de boxeo premium en Engativá, Bogotá",
+  description:
+    "Club premium de boxeo en Engativá, Bogotá. Clases de boxeo, preparación física BETS y boxeo para niños con entrenadores profesionales. Agenda por WhatsApp.",
+  path: "/",
+  absoluteTitle: true,
+});
+
+const TAPE = [
+  { program: "Golden Gloves", boxeo: true, fisica: false },
+  { program: "BETS", boxeo: false, fisica: true },
+  { program: "Emerald Full", boxeo: true, fisica: true },
+];
 
 export default function Home() {
-  // El póster del hero es el LCP: lo pedimos de inmediato y con prioridad alta.
+  // El póster del hero es el LCP: se pide de inmediato y con prioridad alta.
   preload("/media/hero-poster.webp", { as: "image", fetchPriority: "high" });
 
   return (
     <>
       {/* ───────── HERO ───────── */}
-      <section className="relative flex min-h-[100svh] items-end overflow-hidden pt-16">
-        <VideoLoop src="/media/hero.mp4" poster="/media/hero-poster.webp" className="absolute inset-0 h-full w-full object-cover" />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/30" />
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-ink/80 via-transparent to-transparent" />
+      <section className="on-dark cut-b relative flex min-h-[100svh] items-end overflow-hidden bg-navy pt-28 text-white [--cut:4.5rem]">
+        {/* Video duotono: el azul de marca multiplica la imagen y unifica la calidad de las tomas. */}
+        <VideoLoop
+          src="/media/hero.mp4"
+          poster="/media/hero-poster.webp"
+          className="absolute inset-0 h-full w-full object-cover [filter:grayscale(1)_contrast(1.1)] [object-position:50%_38%]"
+        />
+        <div aria-hidden className="absolute inset-0 bg-royal/70 mix-blend-multiply" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy via-navy/30 to-transparent" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy/85 via-navy/25 to-transparent" />
 
-        <div className="relative mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
-          <p className="round-tag">Club premium de boxeo · Engativá, Bogotá</p>
-          <h1 className="font-display mt-4 max-w-4xl text-[3.4rem] font-extrabold uppercase leading-[0.95] tracking-tight text-white sm:text-7xl lg:text-[6.5rem]">
-            Más que un club,
+        <div className="relative mx-auto w-full max-w-6xl px-4 pb-32 sm:px-6 sm:pb-36">
+          <p className="eyebrow is-dark">Club premium de boxeo · Engativá, Bogotá</p>
+          <h1 className="font-display mt-3 max-w-4xl text-[4.4rem] font-black uppercase leading-[0.86] sm:text-[8rem] lg:text-[9.5rem]">
+            Más que
             <br />
-            una forma <span className="text-shine">diferente</span> de vivir el boxeo
+            un club
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-slate-200">
-            Clases de boxeo, preparación física BETS y programa Kids con entrenadores profesionales.
-            Metodología, comunidad y una experiencia que no encuentras en otro lado.
+          <p className="font-display mt-3 max-w-3xl text-3xl font-bold uppercase leading-none tracking-wide text-cyan sm:text-5xl">
+            Una forma diferente de vivir el boxeo
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <p className="mt-6 max-w-xl text-lg text-blue-50">
+            Clases de boxeo, preparación física BETS y programa Kids con entrenadores profesionales. Metodología, comunidad
+            y una experiencia que no encuentras en otro lado.
+          </p>
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row">
             <a
               href={waLink("Hola, quiero agendar una clase en Blue House Boxing.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-primary"
+              className="btn btn-cyan"
             >
               <MessageCircle size={18} aria-hidden /> Agenda tu clase
             </a>
@@ -48,7 +71,7 @@ export default function Home() {
               Encuentra tu programa <ArrowRight size={18} aria-hidden />
             </Link>
           </div>
-          <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-sm font-semibold uppercase tracking-widest text-slate-300">
+          <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2 font-display text-lg font-bold uppercase tracking-widest text-blue-100">
             <li>Desde 2023</li>
             <li>Entrenadores profesionales</li>
             <li>Programa BETS</li>
@@ -57,49 +80,30 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ───────── MARQUEE ───────── */}
-      <div className="overflow-hidden border-y border-white/10 bg-royal py-3" aria-hidden>
-        <div className="marquee-track">
-          {[0, 1].map((k) => (
-            <div key={k} className="flex shrink-0 items-center">
-              {WORDS.map((w) => (
-                <span key={`${k}-${w}`} className="font-display flex items-center text-2xl font-extrabold uppercase tracking-wider text-white">
-                  <span className="px-8">{w}</span>
-                  <span className="text-cyan">✦</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ───────── ROUND 01 · PROGRAMAS ───────── */}
-      <section id="programas" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+      {/* ───────── CARTELERA DE PROGRAMAS ───────── */}
+      <section id="programas" className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 sm:pb-28">
         <SectionHeading
-          round="01"
           eyebrow="Programas"
           title="Elige cómo quieres entrenar"
           intro="Boxeo, preparación física o ambos. Un programa para cada objetivo, con la misma exigencia y el mismo acompañamiento."
         />
         <ProgramCards />
 
-        <div className="mt-16">
-          <h3 className="font-display mb-5 text-3xl font-extrabold uppercase text-white">
-            ¿Prefieres ir a tu ritmo? <span className="text-cyan">Entrenamientos sueltos</span>
+        <div className="mt-20">
+          <h3 className="font-display mb-6 text-4xl font-black uppercase leading-none text-navy sm:text-5xl">
+            ¿Prefieres ir a tu ritmo? <span className="text-royal">Entrenamientos sueltos</span>
           </h3>
           <PackTable />
-          <p className="mt-4 text-sm text-slate-400">
-            Precios en pesos colombianos. Escríbenos por WhatsApp para confirmar horarios y cupos.
-          </p>
+          <p className="mt-6 text-sm text-body">Precios en pesos colombianos. Escríbenos por WhatsApp para confirmar horarios y cupos.</p>
         </div>
       </section>
 
-      {/* ───────── ROUND 02 · TEST ───────── */}
-      <section id="encuentra-tu-programa" className="relative overflow-hidden bg-ink-2 py-20 sm:py-28">
-        <div aria-hidden className="absolute -right-40 top-0 h-96 w-96 rounded-full bg-royal/30 blur-3xl" />
+      {/* ───────── TEST ───────── */}
+      <section id="encuentra-tu-programa" className="on-dark cut-tb relative bg-navy py-32 text-white [--cut:3.5rem]">
+        <div aria-hidden className="absolute inset-y-0 right-0 hidden w-1/3 bg-royal [clip-path:polygon(40%_0,100%_0,100%_100%,0_100%)] lg:block" />
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
           <SectionHeading
-            round="02"
+            tone="dark"
             eyebrow="Tu programa ideal"
             align="center"
             title="3 preguntas, 1 recomendación"
@@ -109,189 +113,181 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ───────── ROUND 03 · BETS ───────── */}
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2">
-        <div className="reveal relative overflow-hidden rounded-3xl border border-white/10">
-          <VideoLoop
-            src="/media/clase.mp4"
-            poster="/media/clase-poster.webp"
-            label="Clase de entrenamiento en Blue House Boxing"
-            className="aspect-video w-full object-cover lg:aspect-[4/5]"
-          />
-          <span className="absolute left-4 top-4 rounded-full bg-ink/80 px-3 py-1 font-display text-xs font-bold uppercase tracking-widest text-cyan">
-            Desde 2025
-          </span>
+      {/* ───────── BETS ───────── */}
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="reveal relative mx-auto w-full max-w-xs">
+          <div aria-hidden className="absolute -bottom-4 -right-4 h-full w-full bg-cyan" />
+          <div className="relative overflow-hidden border-2 border-navy">
+            <VideoLoop
+              src="/media/clase.mp4"
+              poster="/media/clase-poster.webp"
+              label="Clase de entrenamiento en Blue House Boxing"
+              className="aspect-[9/16] w-full object-cover [filter:grayscale(1)_contrast(1.1)]"
+            />
+            <div aria-hidden className="absolute inset-0 bg-royal mix-blend-multiply" />
+          </div>
         </div>
         <div>
           <SectionHeading
-            round="03"
-            eyebrow="BETS"
+            eyebrow="BETS · Desde 2025"
             title={
               <>
-                Blue Elite <span className="text-cyan">Training System</span>
+                Blue Elite <span className="text-royal">Training System</span>
               </>
             }
-            intro="Un programa desarrollado por los entrenadores profesionales Julián García y Alejandro Mosquera. Una metodología organizada, dirigida e inteligente, enfocada en tu progreso individual y en resultados."
+            intro="Un programa desarrollado por los entrenadores profesionales Julián García y Alejandro Mosquera: una metodología organizada, dirigida e inteligente, enfocada en tu progreso individual y en resultados."
           />
-          <ul className="mb-8 space-y-3 text-slate-300">
-            {["Entrenamiento organizado y progresivo", "Dirigido por entrenadores profesionales", "Pensado para tu evolución individual"].map((t) => (
-              <li key={t} className="flex gap-3">
-                <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-cyan" aria-hidden />
-                {t}
-              </li>
-            ))}
-          </ul>
-          <Link href="/bets" className="btn btn-primary">
+          <div className="reveal overflow-x-auto border-2 border-navy bg-white">
+            <table className="w-full min-w-[22rem] text-left">
+              <caption className="bg-navy px-4 py-3 text-left font-display text-xl font-black uppercase tracking-wider text-white">
+                Qué trabaja cada programa
+              </caption>
+              <thead>
+                <tr className="border-b-2 border-navy text-sm uppercase tracking-widest text-body">
+                  <th scope="col" className="px-4 py-3 font-bold">Programa</th>
+                  <th scope="col" className="px-4 py-3 font-bold">Boxeo</th>
+                  <th scope="col" className="px-4 py-3 font-bold">Preparación física</th>
+                </tr>
+              </thead>
+              <tbody>
+                {TAPE.map((r) => (
+                  <tr key={r.program} className="border-b border-line last:border-0">
+                    <th scope="row" className="px-4 py-3 font-display text-2xl font-black uppercase text-navy">{r.program}</th>
+                    {[r.boxeo, r.fisica].map((on, i) => (
+                      <td key={i} className="px-4 py-3">
+                        {on ? <Check className="text-royal" aria-hidden /> : <Minus className="text-line" aria-hidden />}
+                        <span className="sr-only">{on ? "Sí" : "No"}</span>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Link href="/bets" className="btn btn-primary mt-8">
             Conoce BETS <ArrowRight size={18} aria-hidden />
           </Link>
         </div>
       </section>
 
-      {/* ───────── ROUND 04 · COMUNIDAD / FILOSOFÍA ───────── */}
-      <section className="bg-ink-2 py-20 sm:py-28">
+      {/* ───────── FILOSOFÍA ───────── */}
+      <section className="on-dark cut-tb bg-ink py-32 text-white [--cut:3.5rem]">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <SectionHeading
-            round="04"
-            eyebrow="Nuestra filosofía"
-            title="No somos un gimnasio más"
-            intro="Somos un club premium de boxeo: entrenamiento de calidad, profesionalismo, comunidad y una identidad propia."
-          />
-          <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {PHILOSOPHY.map((p, i) => (
-                <li key={p.title} className={`reveal glass rounded-2xl p-5 ${i === PHILOSOPHY.length - 1 ? "sm:col-span-2" : ""}`}>
-                  <p className="font-display text-sm font-bold tracking-[0.2em] text-cyan">0{i + 1}</p>
-                  <h3 className="font-display text-2xl font-extrabold uppercase text-white">{p.title}</h3>
-                  <p className="mt-1 text-sm text-slate-300">{p.text}</p>
-                </li>
-              ))}
-            </ul>
-            <div className="grid grid-cols-2 gap-3">
-              <div className="reveal relative col-span-2 aspect-[4/3] overflow-hidden rounded-2xl">
-                <Image
-                  src="/img/comunidad-noche.webp"
-                  alt="Alumnos de Blue House Boxing posando juntos después de entrenar"
-                  fill
-                  sizes="(min-width:1024px) 40vw, 100vw"
-                  className="object-cover object-top"
-                />
-              </div>
-              <div className="reveal relative aspect-square overflow-hidden rounded-2xl">
-                <Image
-                  src="/img/comunidad-dia.webp"
-                  alt="Grupo de alumnos de Blue House Boxing con vendas de colores"
-                  fill
-                  sizes="(min-width:1024px) 20vw, 50vw"
-                  className="object-cover object-top"
-                />
-              </div>
-              <div className="reveal relative aspect-square overflow-hidden rounded-2xl">
-                <Image
-                  src="/img/sede.webp"
-                  alt="Zona de sacos de la sede de Blue House Boxing en Engativá"
-                  fill
-                  sizes="(min-width:1024px) 20vw, 50vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ───────── ROUND 05 · KIDS ───────── */}
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2">
-        <div className="order-2 lg:order-1">
-          <SectionHeading
-            round="05"
-            eyebrow="Kids"
-            title="Boxeo para niños y niñas de 6 a 12"
-            intro="El boxeo también es para los más pequeños: disciplina, coordinación y confianza desde temprano."
-          />
-          <Link href="/boxeo-para-ninos" className="btn btn-primary">
-            Ver programa Kids <ArrowRight size={18} aria-hidden />
-          </Link>
-        </div>
-        <div className="reveal relative order-1 mx-auto w-full max-w-xs overflow-hidden rounded-3xl border border-white/10 lg:order-2">
-          <VideoLoop
-            src="/media/kids.mp4"
-            poster="/media/kids-poster.webp"
-            label="Niños entrenando boxeo en Blue House Boxing"
-            className="aspect-[9/16] w-full object-cover"
-          />
-        </div>
-      </section>
-
-      {/* ───────── ROUND 06 · EQUIPO ───────── */}
-      <section className="bg-ink-2 py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <SectionHeading round="06" eyebrow="El equipo" title="Quienes están detrás del club" />
-          <ul className="grid gap-4 md:grid-cols-3">
-            {TEAM.map((m) => (
-              <li key={m.name} className="reveal glass flex items-center gap-4 rounded-2xl p-5">
-                <span
-                  aria-hidden
-                  className="font-display flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-royal text-2xl font-extrabold text-white"
-                >
-                  {m.name
-                    .split(" ")
-                    .map((w) => w[0])
-                    .slice(0, 2)
-                    .join("")}
-                </span>
-                <div>
-                  <h3 className="font-display text-2xl font-extrabold uppercase text-white">{m.name}</h3>
-                  <p className="text-sm font-semibold text-cyan">{m.role}</p>
-                  <p className="text-sm text-slate-400">{m.note}</p>
-                </div>
+          <SectionHeading tone="dark" eyebrow="Nuestra filosofía" title="No somos un gimnasio más" intro="Somos un club premium de boxeo: entrenamiento de calidad, profesionalismo, comunidad y una identidad propia." />
+          <ul className="border-t-2 border-white/30">
+            {PHILOSOPHY.map((p) => (
+              <li key={p.title} className="reveal grid items-baseline gap-2 border-b-2 border-white/30 py-5 md:grid-cols-[1.1fr_1fr] md:gap-8">
+                <h3 className="font-display text-5xl font-black uppercase leading-none sm:text-7xl">{p.title}</h3>
+                <p className="text-lg text-blue-100">{p.text}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* ───────── ROUND 07 · UBICACIÓN ───────── */}
+      {/* ───────── COMUNIDAD ───────── */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-        <SectionHeading round="07" eyebrow="Visítanos" title="Ven a conocer el club" />
-        <div className="grid gap-6 md:grid-cols-2">
-          <address className="reveal glass rounded-2xl p-6 not-italic">
-            <p className="flex items-start gap-3 text-lg text-white">
-              <MapPin className="mt-1 shrink-0 text-cyan" size={20} aria-hidden /> {ADDRESS_LINE}
-            </p>
-            <p className="mt-3 text-sm text-slate-400">
-              Horarios y cupos: te los confirmamos por WhatsApp para que llegues sin sorpresas.
-            </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-                Cómo llegar
-              </a>
-              <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                <MessageCircle size={18} aria-hidden /> {SITE.phoneDisplay}
-              </a>
+        <SectionHeading eyebrow="Comunidad" title="Un grupo que te empuja" intro="Acompañamiento, motivación y gente que celebra cada avance contigo." />
+        <div className="grid gap-6 md:grid-cols-[1fr_1fr_0.8fr]">
+          {[
+            { src: "/img/comunidad-dia.webp", alt: "Grupo de alumnos de Blue House Boxing con vendas de colores" },
+            { src: "/img/comunidad-noche.webp", alt: "Alumnos de Blue House Boxing posando juntos después de entrenar" },
+          ].map((ph, i) => (
+            <div key={ph.src} className={`reveal relative ${i === 1 ? "md:mt-12" : ""}`}>
+              <div aria-hidden className="absolute -bottom-3 -right-3 h-full w-full bg-navy" />
+              <div className="relative aspect-[3/4] overflow-hidden border-2 border-navy bg-navy">
+                <Image src={ph.src} alt={ph.alt} fill sizes="(min-width:768px) 33vw, 100vw" className="object-cover object-top" />
+              </div>
             </div>
-            <p className="mt-5 text-sm text-slate-400">
-              Síguenos en{" "}
-              <a className="font-semibold text-white underline decoration-cyan underline-offset-4" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
-                @{SITE.instagram}
-              </a>
-            </p>
-          </address>
-          <div className="reveal relative min-h-64 overflow-hidden rounded-2xl border border-white/10">
-            <Image
-              src="/img/sede.webp"
-              alt="Interior de la sede de Blue House Boxing"
-              fill
-              sizes="(min-width:768px) 45vw, 100vw"
-              className="object-cover"
-            />
+          ))}
+          <div className="reveal flex flex-col justify-end gap-4">
+            <div className="vendas" aria-hidden />
+            <p className="font-display text-4xl font-black uppercase leading-none text-navy">Cada color, un alumno</p>
+            <p className="text-body">Las vendas de colores son parte de la identidad del club: cada uno entrena con las suyas.</p>
           </div>
         </div>
       </section>
 
-      {/* ───────── ROUND 08 · FAQ ───────── */}
-      <section className="mx-auto max-w-3xl px-4 pb-20 sm:px-6 sm:pb-28">
-        <SectionHeading round="08" eyebrow="Preguntas frecuentes" title="Lo que todos preguntan" />
-        <Faq />
+      {/* ───────── KIDS ───────── */}
+      <section className="on-dark cut-tb bg-royal py-32 text-white [--cut:3.5rem]">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
+          <div className="order-2 lg:order-1">
+            <SectionHeading
+              tone="royal"
+              eyebrow="Kids"
+              title="Boxeo para niños y niñas de 6 a 12"
+              intro="El boxeo también es para los más pequeños: disciplina, coordinación y confianza desde temprano."
+            />
+            <Link href="/boxeo-para-ninos" className="btn btn-white">
+              Ver programa Kids <ArrowRight size={18} aria-hidden />
+            </Link>
+          </div>
+          <div className="reveal relative order-1 mx-auto w-full max-w-xs lg:order-2">
+            <div aria-hidden className="absolute -bottom-4 -left-4 h-full w-full bg-navy" />
+            <div className="relative overflow-hidden border-2 border-white">
+              <VideoLoop
+                src="/media/kids.mp4"
+                poster="/media/kids-poster.webp"
+                label="Niños entrenando boxeo en Blue House Boxing"
+                className="aspect-[9/16] w-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── EQUIPO ───────── */}
+      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
+        <SectionHeading eyebrow="El equipo" title="Quienes están detrás del club" />
+        <ul className="border-t-2 border-navy">
+          {TEAM.map((m) => (
+            <li key={m.name} className="reveal grid items-baseline gap-1 border-b-2 border-navy py-5 md:grid-cols-[1.2fr_1fr_1fr] md:gap-8">
+              <h3 className="font-display text-5xl font-black uppercase leading-none text-navy sm:text-6xl">{m.name}</h3>
+              <p className="font-display text-xl font-bold uppercase tracking-wider text-royal">{m.role}</p>
+              <p className="text-body">{m.note}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ───────── UBICACIÓN ───────── */}
+      <section className="on-dark cut-tb bg-mat py-32 text-white [--cut:3.5rem]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 md:grid-cols-[auto_1fr_1fr]">
+          <div className="ladder hidden h-72 md:block" aria-hidden />
+          <div>
+            <p className="eyebrow is-dark">Visítanos</p>
+            <h2 className="font-display mt-2 text-6xl font-black uppercase leading-[0.9] sm:text-7xl">Ven a conocer el club</h2>
+            <address className="mt-6 not-italic">
+              <p className="flex items-start gap-3 text-xl">
+                <MapPin className="mt-1 shrink-0 text-cyan" size={22} aria-hidden /> {ADDRESS_LINE}
+              </p>
+              <p className="mt-3 text-blue-100">Horarios y cupos: te los confirmamos por WhatsApp para que llegues sin sorpresas.</p>
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+                <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-cyan">
+                  Cómo llegar
+                </a>
+                <a href={waLink()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                  <MessageCircle size={18} aria-hidden /> {SITE.phoneDisplay}
+                </a>
+              </div>
+              <p className="mt-6 text-blue-100">
+                Síguenos en{" "}
+                <a className="font-bold text-white underline decoration-cyan underline-offset-4" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
+                  @{SITE.instagram}
+                </a>
+              </p>
+            </address>
+          </div>
+          <div className="reveal relative min-h-72 overflow-hidden border-2 border-white/80">
+            <Image src="/img/sede.webp" alt="" fill sizes="(min-width:768px) 40vw, 100vw" className="object-cover" />
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── FAQ ───────── */}
+      <section className="mx-auto max-w-3xl px-4 pb-24 pt-10 sm:px-6">
+        <SectionHeading eyebrow="Preguntas frecuentes" title="Lo que todos preguntan" />
+        <Faq withSchema />
       </section>
 
       <CtaBand />

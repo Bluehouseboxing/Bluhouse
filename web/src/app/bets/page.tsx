@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { MessageCircle } from "lucide-react";
-import SectionHeading from "@/components/SectionHeading";
+import { pageMeta } from "@/lib/seo";
+import PageHeader from "@/components/PageHeader";
 import VideoLoop from "@/components/VideoLoop";
 import CtaBand from "@/components/CtaBand";
 import JsonLd from "@/components/JsonLd";
 import { PROGRAMS, SITE, cop, waLink } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "BETS: preparación física en Engativá, Bogotá",
   description:
-    "BETS (Blue Elite Training System): entrenamiento de preparación física organizado, dirigido e inteligente, creado por Julián García y Alejandro Mosquera en Blue House Boxing, Bogotá.",
-  alternates: { canonical: "/bets" },
-};
+    "BETS (Blue Elite Training System): preparación física organizada, dirigida e inteligente, creada por Julián García y Alejandro Mosquera en Blue House Boxing, Bogotá.",
+  path: "/bets",
+});
 
 const PILLARS = [
   { t: "Organizado", d: "Cada sesión tiene estructura y progresión. Sabes qué haces hoy y por qué." },
@@ -24,64 +25,53 @@ export default function BetsPage() {
   const emerald = PROGRAMS.find((p) => p.id === "emerald-full")!;
   return (
     <>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-32 sm:px-6 lg:grid-cols-2">
-        <div>
-          <SectionHeading
-            as="h1"
-            round="01"
-            eyebrow="BETS"
-            title={
-              <>
-                Blue Elite <span className="text-cyan">Training System</span>
-              </>
-            }
-            intro="Nació en 2025 como parte de la evolución del club. Un programa de preparación física desarrollado por los entrenadores profesionales Julián García y Alejandro Mosquera."
-          />
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <a
-              href={waLink(`Hola, quiero información sobre el programa BETS (${cop(bets.price)}).`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-primary"
-            >
-              <MessageCircle size={18} aria-hidden /> Quiero entrenar BETS
-            </a>
+      <PageHeader
+        eyebrow="BETS · Desde 2025"
+        title={
+          <>
+            Blue Elite <span className="text-cyan">Training System</span>
+          </>
+        }
+        intro="Nació como parte de la evolución del club. Un programa de preparación física desarrollado por los entrenadores profesionales Julián García y Alejandro Mosquera."
+      >
+        <a href={waLink(`Hola, quiero información sobre el programa BETS (${cop(bets.price)}).`)} target="_blank" rel="noopener noreferrer" className="btn btn-cyan">
+          <MessageCircle size={18} aria-hidden /> Quiero entrenar BETS
+        </a>
+      </PageHeader>
+
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-6 sm:px-6 lg:grid-cols-[0.7fr_1.3fr]">
+        <div className="reveal relative mx-auto w-full max-w-xs">
+          <div aria-hidden className="absolute -bottom-4 -right-4 h-full w-full bg-cyan" />
+          <div className="relative overflow-hidden border-2 border-navy">
+            <VideoLoop
+              src="/media/clase.mp4"
+              poster="/media/clase-poster.webp"
+              label="Entrenamiento de preparación física en Blue House Boxing"
+              className="aspect-[9/16] w-full object-cover [filter:grayscale(1)_contrast(1.1)]"
+            />
+            <div aria-hidden className="absolute inset-0 bg-royal mix-blend-multiply" />
           </div>
         </div>
-        <div className="reveal overflow-hidden rounded-3xl border border-white/10">
-          <VideoLoop
-            src="/media/clase.mp4"
-            poster="/media/clase-poster.webp"
-            label="Entrenamiento de preparación física en Blue House Boxing"
-            className="aspect-video w-full object-cover"
-          />
-        </div>
+        <ul className="border-t-2 border-navy">
+          {PILLARS.map((p) => (
+            <li key={p.t} className="reveal grid items-baseline gap-2 border-b-2 border-navy py-6 md:grid-cols-[0.8fr_1fr] md:gap-8">
+              <h2 className="font-display text-6xl font-black uppercase leading-none text-navy">{p.t}</h2>
+              <p className="text-lg text-body">{p.d}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="bg-ink-2 py-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <ul className="grid gap-4 md:grid-cols-3">
-            {PILLARS.map((p, i) => (
-              <li key={p.t} className="reveal glass rounded-2xl p-6">
-                <p className="font-display text-sm font-bold tracking-[0.2em] text-cyan">0{i + 1}</p>
-                <h2 className="font-display text-3xl font-extrabold uppercase text-white">{p.t}</h2>
-                <p className="mt-2 text-slate-300">{p.d}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-        <h2 className="font-display text-4xl font-extrabold uppercase text-white">¿BETS o Emerald Full?</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          <div className="glass rounded-2xl p-6">
-            <h3 className="font-display text-2xl font-extrabold uppercase text-white">BETS · {cop(bets.price)}</h3>
-            <p className="mt-2 text-slate-300">Si tu foco es la preparación física: fuerza, resistencia y condición con método.</p>
+      <section className="mx-auto max-w-4xl px-4 pb-24 sm:px-6">
+        <h2 className="font-display text-5xl font-black uppercase leading-none text-navy">¿BETS o Emerald Full?</h2>
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          <div className="border-2 border-navy bg-white p-6">
+            <h3 className="font-display text-4xl font-black uppercase leading-none text-navy">BETS · {cop(bets.price)}</h3>
+            <p className="mt-3 text-body">Si tu foco es la preparación física: fuerza, resistencia y condición con método.</p>
           </div>
-          <div className="glass rounded-2xl p-6 ring-1 ring-cyan/50">
-            <h3 className="font-display text-2xl font-extrabold uppercase text-white">Emerald Full · {cop(emerald.price)}</h3>
-            <p className="mt-2 text-slate-300">Si quieres boxeo y preparación física juntos, en un solo programa.</p>
+          <div className="on-dark border-2 border-navy bg-navy p-6 text-white shadow-[8px_8px_0_0_var(--color-cyan)]">
+            <h3 className="font-display text-4xl font-black uppercase leading-none">Emerald Full · {cop(emerald.price)}</h3>
+            <p className="mt-3 text-blue-100">Si quieres boxeo y preparación física juntos, en un solo programa.</p>
           </div>
         </div>
       </section>

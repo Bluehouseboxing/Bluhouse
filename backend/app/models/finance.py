@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from typing import Optional
 
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import BigInteger, Date, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -22,7 +22,7 @@ class Payment(Base, UUIDPKMixin, TenantScopedMixin, TimestampMixin):
     method: Mapped[PaymentMethod] = mapped_column(nullable=False)
     status: Mapped[PaymentStatus] = mapped_column(default=PaymentStatus.PENDING_REVIEW, index=True)
 
-    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    amount_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
 
     payer_user_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id"), nullable=True
@@ -52,7 +52,7 @@ class Expense(Base, UUIDPKMixin, TenantScopedMixin, TimestampMixin):
     __tablename__ = "expenses"
 
     description: Mapped[str] = mapped_column(String(255), nullable=False)
-    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    amount_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
     incurred_on: Mapped[date] = mapped_column(Date, nullable=False, index=True)
     created_by_user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id")
@@ -76,7 +76,7 @@ class PayrollEntry(Base, UUIDPKMixin, TenantScopedMixin, TimestampMixin):
 
     classes_taught: Mapped[int] = mapped_column(Integer, default=0)
     students_attended_total: Mapped[int] = mapped_column(Integer, default=0)
-    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    amount_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
 
 
 class PartnerDistribution(Base, UUIDPKMixin, TenantScopedMixin, TimestampMixin):
@@ -94,7 +94,7 @@ class PartnerDistribution(Base, UUIDPKMixin, TenantScopedMixin, TimestampMixin):
     partner_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"))
 
     equity_percentage_snapshot: Mapped[int] = mapped_column(Integer, nullable=False)
-    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    amount_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
 
 
 class MonthlyClosing(Base, UUIDPKMixin, TenantScopedMixin, TimestampMixin):
@@ -111,10 +111,10 @@ class MonthlyClosing(Base, UUIDPKMixin, TenantScopedMixin, TimestampMixin):
     period_start: Mapped[date] = mapped_column(Date, nullable=False)
     period_end: Mapped[date] = mapped_column(Date, nullable=False)
 
-    gross_income_cents: Mapped[int] = mapped_column(Integer, nullable=False)
-    fixed_expenses_cents: Mapped[int] = mapped_column(Integer, nullable=False)
-    payroll_total_cents: Mapped[int] = mapped_column(Integer, nullable=False)
-    net_profit_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    gross_income_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    fixed_expenses_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    payroll_total_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    net_profit_cents: Mapped[int] = mapped_column(BigInteger, nullable=False)
 
     closed_by_user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id")

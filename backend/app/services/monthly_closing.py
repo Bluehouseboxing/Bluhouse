@@ -11,6 +11,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.timezone import BOGOTA
 from app.models.finance import Expense, MonthlyClosing, PartnerDistribution, Payment, PayrollEntry
 from app.models.enums import PaymentStatus
 from app.models.pos import Sale
@@ -20,8 +21,8 @@ from app.services.payroll import calculate_payroll_for_coach
 
 
 def _period_bounds(period_start: date, period_end: date) -> tuple[datetime, datetime]:
-    start_dt = datetime.combine(period_start, time.min, tzinfo=timezone.utc)
-    end_dt = datetime.combine(period_end, time.max, tzinfo=timezone.utc)
+    start_dt = datetime.combine(period_start, time.min, tzinfo=BOGOTA)
+    end_dt = datetime.combine(period_end, time.max, tzinfo=BOGOTA)
     return start_dt, end_dt
 
 

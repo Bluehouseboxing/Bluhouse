@@ -79,15 +79,28 @@ async function markFailed(pgPool, job, errorMessage) {
   );
 }
 
+/**
+ * El backend guarda el destinatario como E.164 (`to_phone_e164`, p. ej. "+573058166733").
+ * Baileys necesita el JID: solo dígitos + "@s.whatsapp.net". (Antes el engine leía una columna
+ * `recipient_jid` que no existe, así que todo envío fallaba.)
+ */
+function toJid(phoneE164) {
+  const digits = String(phoneE164 || '').replace(/\D/g, '');
+  if (digits.length < 8 || digits.length > 15) {
+    throw new Error(`teléfono inválido en el job: ${phoneE164}`);
+  }
+  return `${digits}@s.whatsapp.net`;
+}
+
 async function sendJob(sock, job) {
-  const jid = job.recipient_jid;
+  const jid = toJid(job.to_phone_e164);
 
   // Escudo anti-ban: "escribiendo..." por 2-4s antes de cada envío.
   await sock.sendPresenceUpdate('composing', jid);
   await sleep(randomDelayMs(2, 4));
 
   if (job.job_type === 'WHATSAPP_TEXT') {
-    await sock.sendMessage(jid, { text: job.body_text || '' });
+    await sock.sendMessage(jid, { text: job.text_body || '' });
     return;
   }
 
@@ -99,7 +112,7 @@ async function sendJob(sock, job) {
     // de llamar a sendMessage.
     await sock.sendMessage(jid, {
       image: { url: job.media_file_key },
-      caption: job.body_text || undefined
+      caption: job.text_body || undefined
     });
     return;
   }
@@ -161,5 +174,7 @@ function startOutboxWorker(pgPool, sock) {
 
 module.exports = {
   processNextJob,
-  startOutboxWorker
+  startOutboxWorker,
+  sendJob,
+  toJid
 };

@@ -23,9 +23,13 @@ from enum import Enum
 import jwt
 from fastapi import Cookie, Depends, Header, HTTPException, Response, status
 from passlib.context import CryptContext
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.db.session import get_db
 from app.models.enums import UserRole
+from app.models.user import User
 
 pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
 
@@ -92,7 +96,12 @@ def create_refresh_token(*, user_id: uuid.UUID, tenant_id: uuid.UUID, role: User
 
 def decode_token(token: str, *, expected_type: TokenType) -> dict:
     try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
+        payload = jwt.decode(
+            token,
+            settings.SECRET_KEY,
+            algorithms=[settings.JWT_ALGORITHM],
+            options={"require": ["exp", "sub"]},
+        )
     except jwt.PyJWTError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
 
@@ -139,18 +148,29 @@ class CurrentUser:
     role: UserRole
 
 
-def get_current_user(
+async def get_current_user(
     bh_access: str | None = Cookie(default=None),
+    db: AsyncSession = Depends(get_db),
 ) -> CurrentUser:
     if not bh_access:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
 
     payload = decode_token(bh_access, expected_type=TokenType.ACCESS)
-    return CurrentUser(
-        id=uuid.UUID(payload["sub"]),
-        tenant_id=uuid.UUID(payload["tenant_id"]),
-        role=UserRole(payload["role"]),
-    )
+    try:
+        user_id = uuid.UUID(payload["sub"])
+    except (KeyError, ValueError):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+    # El token solo identifica; la fuente de verdad del rol, del tenant y de si la cuenta sigue
+    # activa es la base de datos. Así una cuenta desactivada o con rol cambiado pierde acceso de
+    # inmediato, sin esperar a que venza el token (antes: hasta 20 min con el rol viejo).
+    row = (
+        await db.execute(select(User.tenant_id, User.role, User.is_active).where(User.id == user_id))
+    ).one_or_none()
+    if row is None or not row.is_active:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+    return CurrentUser(id=user_id, tenant_id=row.tenant_id, role=row.role)
 
 
 def require_roles(*allowed_roles: UserRole):

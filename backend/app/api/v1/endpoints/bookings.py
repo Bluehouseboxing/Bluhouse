@@ -3,6 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.rate_limit import client_ip
 from app.core.security import CurrentUser, UserRole, get_current_user, require_roles
 from app.db.session import get_db
 from app.schemas.bookings import BookingResponse, ReserveClassRequest
@@ -26,7 +27,7 @@ async def reserve(
         tenant_id=current_user.tenant_id,
         student_id=current_user.id,
         class_session_id=body.class_session_id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return BookingResponse.model_validate(booking)
 
@@ -43,7 +44,7 @@ async def cancel(
         tenant_id=current_user.tenant_id,
         student_id=current_user.id,
         booking_id=booking_id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return BookingResponse.model_validate(booking)
 
@@ -60,6 +61,6 @@ async def check_in_route(
         tenant_id=current_user.tenant_id,
         coach_id=current_user.id,
         booking_id=booking_id,
-        actor_ip=request.client.host if request.client else None,
+        actor_ip=client_ip(request),
     )
     return BookingResponse.model_validate(booking)

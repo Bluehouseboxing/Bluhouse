@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CheckCircle2, XCircle, Info, X } from 'lucide-react'
+import { DATA_LOAD_FAILED_EVENT } from '../../lib/demoMode'
 
 export type ToastVariant = 'success' | 'error' | 'info'
 
@@ -42,6 +43,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     },
     [dismiss],
   )
+
+  // Una carga de datos fallo (ver withDemoFallback): aviso unico, sin apilar uno por cada llamada.
+  useEffect(() => {
+    let last = 0
+    const onFail = () => {
+      if (Date.now() - last < 4000) return
+      last = Date.now()
+      showToast('No se pudieron cargar los datos. Revisa la conexión con el servidor e intenta de nuevo.', 'error')
+    }
+    window.addEventListener(DATA_LOAD_FAILED_EVENT, onFail)
+    return () => window.removeEventListener(DATA_LOAD_FAILED_EVENT, onFail)
+  }, [showToast])
 
   return (
     <ToastContext.Provider value={{ showToast }}>

@@ -1,17 +1,15 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Sparkles, MapPin } from 'lucide-react'
+import { MapPin } from 'lucide-react'
 import { motion } from 'framer-motion'
-import { isMfaRequiredError, useAuth, type Role } from '../hooks/useAuth'
+import { isMfaRequiredError, useAuth } from '../hooks/useAuth'
 import { ApiError } from '../lib/api'
 import gymConfig from '../config/gym.config'
 import BhbLogo from '../components/ui/BhbLogo'
-import { DEMO_MODE } from '../lib/demoMode'
-import { DEMO_LOGIN_OPTIONS } from '../lib/demoData'
 
 export default function LoginPage() {
-  const { login, loginDemo } = useAuth()
+  const { login } = useAuth()
   const navigate = useNavigate()
 
   const [phone, setPhone] = useState('')
@@ -35,7 +33,7 @@ export default function LoginPage() {
     } catch (err) {
       if (isMfaRequiredError(err)) {
         setNeedsMfa(true)
-        setError('Ingresa el codigo de tu autenticador (MFA).')
+        setError('Ingresa el código de tu autenticador (MFA).')
       } else if (err instanceof ApiError) {
         setError('Telefono o contraseña incorrectos.')
       } else {
@@ -44,11 +42,6 @@ export default function LoginPage() {
     } finally {
       setIsSubmitting(false)
     }
-  }
-
-  function handleDemoLogin(role: Role) {
-    loginDemo(role)
-    navigate('/dashboard', { replace: true })
   }
 
   return (
@@ -87,42 +80,59 @@ export default function LoginPage() {
         <div className="w-full max-w-sm">
           <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-8 shadow-sm">
             <h1 className="mb-1 text-xl font-semibold text-slate-900 lg:hidden">{gymConfig.gymName}</h1>
-            <p className="mb-6 text-sm text-slate-500">Inicia sesion en tu cuenta</p>
+            <p className="mb-6 text-sm text-slate-500">Inicia sesión en tu cuenta</p>
 
-            <label className="mb-1 block text-sm font-medium text-slate-700">Telefono</label>
+            <label htmlFor="login-phone" className="mb-1 block text-sm font-medium text-slate-700">Teléfono</label>
             <input
+              id="login-phone"
+              name="phone"
               type="tel"
               required
+              autoComplete="tel"
               placeholder="+573001234567"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
+              aria-describedby={error ? 'login-error' : undefined}
               className="input mb-4"
             />
 
-            <label className="mb-1 block text-sm font-medium text-slate-700">Contraseña</label>
+            <label htmlFor="login-password" className="mb-1 block text-sm font-medium text-slate-700">Contraseña</label>
             <input
+              id="login-password"
+              name="password"
               type="password"
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              aria-describedby={error ? 'login-error' : undefined}
               className="input mb-4"
             />
 
             {needsMfa && (
               <>
-                <label className="mb-1 block text-sm font-medium text-slate-700">Codigo MFA</label>
+                <label htmlFor="login-totp" className="mb-1 block text-sm font-medium text-slate-700">Código MFA</label>
                 <input
+                  id="login-totp"
+                  name="totp"
                   type="text"
                   inputMode="numeric"
+                  autoComplete="one-time-code"
+                  autoFocus
                   required
                   value={totpCode}
                   onChange={(e) => setTotpCode(e.target.value)}
+                  aria-describedby={error ? 'login-error' : undefined}
                   className="input mb-4"
                 />
               </>
             )}
 
-            {error && <p className="mb-4 text-sm text-[var(--risk-red)]">{error}</p>}
+            {error && (
+              <p id="login-error" role="alert" className="mb-4 text-sm font-medium text-[#b3261e]">
+                {error}
+              </p>
+            )}
 
             <motion.button
               type="submit"
@@ -134,27 +144,6 @@ export default function LoginPage() {
             </motion.button>
           </form>
 
-          {DEMO_MODE && (
-            <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white/60 p-5">
-              <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <Sparkles strokeWidth={1.75} size={14} className="text-[var(--brand-primary)]" />
-                Modo demo - entra sin credenciales
-              </div>
-              <div className="space-y-2">
-                {DEMO_LOGIN_OPTIONS.map((option) => (
-                  <motion.button
-                    key={option.role}
-                    type="button"
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => handleDemoLogin(option.role)}
-                    className="w-full rounded-lg border border-slate-300 bg-white py-2 text-sm font-medium text-slate-700 transition-colors hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
-                  >
-                    {option.label} (demo)
-                  </motion.button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

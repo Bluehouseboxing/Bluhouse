@@ -1,12 +1,15 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models.class_session import Booking, ClassSession
-from app.models.enums import BookingStatus, SlotMode
+from app.core.timezone import BOGOTA, today_bogota
+from app.models.enums import BookingStatus, MembershipStatus, SlotMode
+from app.models.membership import Membership
 from app.models.user import StudentProfile
 from app.services.audit import write_audit_log
 
@@ -20,6 +23,27 @@ async def _capacity_for(session: ClassSession) -> int:
     # today -- the finer split (how many of each) is a product decision
     # for the class-creation UI, not the locking logic here.
     return (session.capacity_bags or 0) + (session.capacity_headcount or 0)
+
+
+async def active_membership(
+    db: AsyncSession, *, tenant_id: uuid.UUID, student_id: uuid.UUID, on_date: date | None = None
+) -> Membership | None:
+    """Membresía ACTIVA que cubre `on_date` (por defecto hoy, calendario de Bogotá), la de mayor vencimiento.
+    Para reservar se pasa la fecha de la CLASE: con la membresía vigente hoy no se reservan clases posteriores al vencimiento."""
+    return (
+        await db.execute(
+            select(Membership)
+            .options(selectinload(Membership.plan))
+            .where(
+                Membership.tenant_id == tenant_id,
+                Membership.student_id == student_id,
+                Membership.status == MembershipStatus.ACTIVE,
+                Membership.expires_on >= (on_date or today_bogota()),
+            )
+            .order_by(Membership.expires_on.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
 
 
 async def reserve_class(
@@ -60,7 +84,18 @@ async def reserve_class(
     if student is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student profile not found")
 
-    if student.classes_remaining <= 0:
+    # Un alumno con programas inscritos solo reserva clases de esos programas (p. ej. no entra a BOX_KIDS).
+    if student.enrolled_programs and class_session.program not in student.enrolled_programs:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not enrolled in this program")
+
+    membership = await active_membership(
+        db, tenant_id=tenant_id, student_id=student_id, on_date=class_session.starts_at.astimezone(BOGOTA).date()
+    )
+    if membership is None:
+        raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail="No active membership")
+    # classes_included NULL = plan ilimitado: no consume ni exige créditos.
+    unlimited = membership.plan.classes_included is None
+    if not unlimited and student.classes_remaining <= 0:
         raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail="No classes remaining")
 
     existing = (
@@ -121,13 +156,14 @@ async def reserve_class(
         await db.commit()
         return booking
 
-    student.classes_remaining -= 1
+    if not unlimited:
+        student.classes_remaining -= 1
     booking = Booking(
         tenant_id=tenant_id,
         class_session_id=class_session_id,
         student_id=student_id,
         status=BookingStatus.CONFIRMED,
-        credit_consumed=True,
+        credit_consumed=not unlimited,
     )
     db.add(booking)
     await db.flush()
@@ -239,14 +275,26 @@ async def _promote_first_waitlisted(db: AsyncSession, *, class_session: ClassSes
             .with_for_update()
         )
     ).scalar_one_or_none()
-    if student is None or student.classes_remaining <= 0:
+    if student is None:
+        return
+    membership = await active_membership(
+        db,
+        tenant_id=class_session.tenant_id,
+        student_id=next_in_line.student_id,
+        on_date=class_session.starts_at.astimezone(BOGOTA).date(),
+    )
+    if membership is None:
+        return  # membresía vencida mientras esperaba: se queda en lista para que el staff decida
+    unlimited = membership.plan.classes_included is None
+    if not unlimited and student.classes_remaining <= 0:
         # Can't auto-promote without a credit; leave on the waitlist for
         # staff to handle manually (and so they don't lose their place).
         return
 
-    student.classes_remaining -= 1
+    if not unlimited:
+        student.classes_remaining -= 1
     next_in_line.status = BookingStatus.CONFIRMED
-    next_in_line.credit_consumed = True
+    next_in_line.credit_consumed = not unlimited
     next_in_line.waitlist_position = None
 
     await write_audit_log(

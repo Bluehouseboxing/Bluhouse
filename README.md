@@ -1,0 +1,59 @@
+# Blue House Boxing
+
+Monorepo del club: sitio público, aplicativo interno (ERP) y API.
+
+| Carpeta | Qué es | Stack | Despliegue |
+|---|---|---|---|
+| `web/` | Sitio público (SEO, captación) | Next.js 16, Tailwind 4 | Vercel (root dir `web`) |
+| `frontend/` | Aplicativo interno: alumnos, clases, reservas, finanzas, CRM | Vite, React 18, Tailwind 3 | Vercel (otro proyecto, subdominio `app.`) |
+| `backend/` | API REST multi-tenant | FastAPI, SQLAlchemy async, Postgres | Railway |
+| `whatsapp-engine/` | Puente WhatsApp ↔ cola de trabajos | Node 20+, Baileys | Railway (Docker) |
+
+Marca oficial: `#0e1264` · `#0053cc` · `#019eff`, Barlow Condensed + Barlow (logos vectoriales en `web/public/brand`).
+
+## Entorno local (datos reales, sin demo)
+
+El sistema ya no usa modo demo: el ERP habla con la API y la API con Postgres, también en local.
+
+```bash
+scripts/dev-db.sh start                       # Postgres en localhost:5544, base bluehouse_dev (datos en ~/.local/share/bluehouse-pg)
+cd backend
+.venv/bin/alembic upgrade head                # crea las tablas
+SEED_ADMIN_PASSWORD='elige-una-clave-larga' .venv/bin/python -m app.seed   # tenant, planes reales y tu usuario administrador
+.venv/bin/uvicorn app.main:app --port 8000    # API
+cd ../frontend && npm run dev                 # ERP en http://localhost:5173
+cd ../web && npm run dev                      # sitio público en http://localhost:3000
+```
+
+Entra al ERP con el teléfono `+573058166733` (o `SEED_ADMIN_PHONE`) y la clave que pusiste en el seed. `scripts/dev-db.sh stop` apaga la base.
+
+## Pruebas
+
+```bash
+# Sitio público: e2e + accesibilidad (axe) + SEO, en desktop y móvil
+cd web && npm ci && npx playwright install chromium && npm run test:e2e
+#   (o reutilizando el Chromium del sistema: CHROME_PATH=/usr/bin/chromium npm run test:e2e)
+
+# ERP
+cd frontend && npm ci && npm run typecheck && npm test && npm run build
+
+# API: necesita Postgres real (usa FOR UPDATE, enums y ARRAY; no SQLite)
+cd backend && pip install -r requirements-dev.txt
+TEST_DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/bh_test pytest
+
+# WhatsApp engine
+cd whatsapp-engine && npm test
+```
+
+`.github/workflows/ci.yml` corre todo en cada push y pull request.
+
+## Variables de entorno clave
+
+- `web`: `NEXT_PUBLIC_SITE_URL` (obligatoria en producción: el build falla sin ella).
+- `frontend`: `VITE_API_URL`; `VITE_DEMO_MODE` solo `true` en desarrollo (por defecto apagado: la UI nunca inventa datos).
+- `backend`: `SECRET_KEY`, `DATABASE_URL`, `WHATSAPP_INTERNAL_WEBHOOK_SECRET`, `CORS_ORIGINS`,
+  `TRUST_PROXY_HEADERS=true` en Railway solo tras verificar qué cabecera `X-Forwarded-For` agrega su proxy
+  (rate limit y audit log usan la IP real); `ENABLE_DOCS=true` solo en desarrollo (por defecto `/docs` está oculto).
+- Primer administrador: `SEED_ADMIN_PASSWORD='…' python -m app.seed` (no hay contraseña por defecto).
+
+Pendientes priorizados de las auditorías: [`docs/ROADMAP.md`](docs/ROADMAP.md).

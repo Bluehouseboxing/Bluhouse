@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
 
+const LAST_UPDATE = "2026-11-26"; // actualizar al cambiar el contenido de la ruta
 const ROUTES: { path: string; priority: number; changeFrequency: "weekly" | "monthly" }[] = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/precios", priority: 0.9, changeFrequency: "monthly" },
@@ -11,6 +12,5 @@ const ROUTES: { path: string; priority: number; changeFrequency: "weekly" | "mon
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-  return ROUTES.map((r) => ({ url: `${SITE.url}${r.path}`, lastModified: now, ...r }));
+  return ROUTES.map((r) => ({ url: `${SITE.url}${r.path}`, lastModified: new Date(LAST_UPDATE), ...r }));
 }
