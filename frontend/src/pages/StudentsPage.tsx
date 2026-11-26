@@ -167,7 +167,43 @@ export default function StudentsPage() {
         title="Listado de alumnos - Blue House Boxing"
         subtitle={`Filtro: ${quickFilter === 'PAID_NOT_TRAINING' ? 'Pago pero no entrena' : QUICK_FILTERS.find((f) => f.value === quickFilter)?.label ?? 'Todos'} · ${filteredStudents.length} alumnos`}
       >
-        <Card className="overflow-x-auto">
+        {/* Movil: tarjetas (la tabla de 6 columnas obligaba a desplazarse de lado y ocultaba el riesgo) */}
+        {!isLoading && filteredStudents.length > 0 && (
+          <ul className="space-y-3 md:hidden print:hidden" aria-label="Alumnos">
+            {filteredStudents.map((student) => (
+              <li key={student.id}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedStudent(student)}
+                  className="flex w-full items-center gap-3 rounded-xl border border-[var(--line)] bg-white p-3 text-left active:bg-slate-50"
+                >
+                  <Avatar name={student.full_name} size={44} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-[var(--ink)]">{student.full_name}</span>
+                    {student.plan_name && <span className="block truncate text-xs font-medium text-[var(--brand-primary)]">{student.plan_name}</span>}
+                    <span className="block text-xs text-[var(--muted)]">
+                      {expiryLabel(student.membership_expires_at)} · {lastAttendanceLabel(student.last_attendance_at)}
+                    </span>
+                    <span className="mt-1.5 flex items-center gap-2">
+                      <RiskBadge level={student.risk} />
+                      {paidButNotTraining(student) && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--risk-red)]">
+                          <AlertTriangle strokeWidth={1.75} size={11} aria-hidden="true" /> Pago y no viene
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                  <span className="num text-right">
+                    <span className="block text-2xl font-bold leading-none text-[var(--ink)]">{student.unlimited ? '∞' : student.classes_remaining}</span>
+                    <span className="eyebrow">{student.unlimited ? 'ilimitado' : 'clases'}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <Card className={`overflow-x-auto ${isLoading || error || filteredStudents.length === 0 ? '' : 'hidden md:block print:block'}`}>
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-xs uppercase text-slate-500">
@@ -204,7 +240,7 @@ export default function StudentsPage() {
                   <td className="py-2.5 pr-3">
                     <RiskBadge level={student.risk} />
                   </td>
-                  <td className="py-2.5 pr-3 text-slate-600">{student.classes_remaining}</td>
+                  <td className="py-2.5 pr-3 text-slate-600">{student.unlimited ? 'Ilimitado' : student.classes_remaining}</td>
                   <td className="py-2.5 pr-3 text-slate-600">{expiryLabel(student.membership_expires_at)}</td>
                   <td className="py-2.5 pr-3 text-slate-600">
                     {lastAttendanceLabel(student.last_attendance_at)}

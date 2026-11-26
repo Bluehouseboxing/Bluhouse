@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.timezone import today_bogota
 from app.models.enums import UserRole
-from app.models.membership import Membership
+from app.models.membership import Membership, MembershipPlan
 from app.models.user import StudentProfile, User
 
 
@@ -32,24 +32,25 @@ async def list_students(db: AsyncSession, *, tenant_id: uuid.UUID) -> list[dict]
     ).all()
 
     student_user_ids = [user.id for user, _ in rows]
-    expiry_by_student: dict[uuid.UUID, date] = {}
+    # Ultima membresia de cada alumno (la de mayor vencimiento) con su plan: da el vencimiento, el nombre del
+    # plan y si es ilimitado (classes_remaining = 0 en un plan ilimitado NO significa "sin clases").
+    latest: dict[uuid.UUID, tuple[date, str, bool]] = {}
     if student_user_ids:
-        expiry_rows = (
+        rows_m = (
             await db.execute(
-                select(Membership.student_id, func.max(Membership.expires_on))
-                .where(
-                    Membership.tenant_id == tenant_id,
-                    Membership.student_id.in_(student_user_ids),
-                )
-                .group_by(Membership.student_id)
+                select(Membership.student_id, Membership.expires_on, MembershipPlan.name, MembershipPlan.classes_included)
+                .join(MembershipPlan, MembershipPlan.id == Membership.plan_id)
+                .where(Membership.tenant_id == tenant_id, Membership.student_id.in_(student_user_ids))
+                .distinct(Membership.student_id)
+                .order_by(Membership.student_id, Membership.expires_on.desc())
             )
         ).all()
-        expiry_by_student = dict(expiry_rows)
+        latest = {sid: (exp, name, included is None) for sid, exp, name, included in rows_m}
 
     today = today_bogota()
     students: list[dict] = []
     for user, profile in rows:
-        expires_on = expiry_by_student.get(user.id)
+        expires_on, plan_name, unlimited = latest.get(user.id, (None, None, False))
         students.append(
             {
                 "id": str(user.id),
@@ -60,6 +61,8 @@ async def list_students(db: AsyncSession, *, tenant_id: uuid.UUID) -> list[dict]
                 "membership_expires_at": (expires_on or today).isoformat(),
                 "last_attendance_at": (profile.last_attendance_date or today).isoformat(),
                 "enrolled_programs": [program.value for program in profile.enrolled_programs],
+                "plan_name": plan_name,
+                "unlimited": unlimited,
             }
         )
     return students

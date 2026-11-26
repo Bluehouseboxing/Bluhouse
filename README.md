@@ -27,6 +27,18 @@ cd ../web && npm run dev                      # sitio público en http://localho
 
 Entra al ERP con el teléfono `+573058166733` (o `SEED_ADMIN_PHONE`) y la clave que pusiste en el seed. `scripts/dev-db.sh stop` apaga la base.
 
+### Datos de desarrollo (solo local)
+
+Una interfaz vacía engaña: para ver y probar el ERP con vida, `backend/app/seed_dev.py` crea alumnos, clases con
+asistencias, pagos (aprobados y pendientes con comprobante), leads y eventos de ejemplo. Se niega a correr si la base no
+es `localhost`, marca todo con `@dev.bluehouse.local` y `--reset` borra solo eso. La clave de las cuentas de prueba
+(entrenador, socio, alumno) queda en `backend/.dev-credentials` (ignorado por git) y nunca se imprime.
+
+```bash
+cd backend && .venv/bin/python -m app.seed_dev          # crear
+cd backend && .venv/bin/python -m app.seed_dev --reset  # borrar lo de desarrollo y recrearlo
+```
+
 ## Pruebas
 
 ```bash

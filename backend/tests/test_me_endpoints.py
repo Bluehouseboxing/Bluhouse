@@ -148,3 +148,18 @@ def test_racha_de_semanas():
     assert _streak_weeks([lunes - timedelta(days=2), lunes - timedelta(days=9)], hoy) == 2
     # hueco de una semana la corta
     assert _streak_weeks([hoy, lunes - timedelta(days=9)], hoy) == 1
+
+
+async def test_lista_de_alumnos_incluye_plan_e_ilimitado(client, db):
+    t = await make_tenant(db)
+    admin = await make_user(db, t, UserRole.SUPERADMIN)
+    ilim = await make_user(db, t, credits=0)
+    bono = await make_user(db, t, credits=3)
+    p_ilim = await make_plan(db, t, classes=None, name="Golden Gloves")
+    p_bono = await make_plan(db, t, classes=8, name="8 entrenamientos")
+    await make_membership(db, t, ilim, p_ilim, expires_in_days=10)
+    await make_membership(db, t, bono, p_bono, expires_in_days=10)
+    await db.commit()
+    rows = {r["id"]: r for r in (await client.get("/api/v1/students", cookies=auth_cookies(admin))).json()}
+    assert rows[str(ilim.id)]["unlimited"] is True and rows[str(ilim.id)]["plan_name"] == "Golden Gloves"
+    assert rows[str(bono.id)]["unlimited"] is False and rows[str(bono.id)]["classes_remaining"] == 3

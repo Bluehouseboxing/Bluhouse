@@ -124,6 +124,7 @@ export default function ClassesPage() {
   useEffect(() => setProgramFilter(defaultFilter), [defaultFilter])
 
   const [classes, setClasses] = useState<DemoClass[] | null>(null)
+  const [complianceAttempt, setComplianceAttempt] = useState(0)
   const [compliance, setCompliance] = useState<DemoScheduleCompliance[] | null>(null)
   const [selectedDay, setSelectedDay] = useState<{ iso: string; label: string } | null>(null)
   const [selectedClass, setSelectedClass] = useState<DemoClass | null>(null)
@@ -154,7 +155,7 @@ export default function ClassesPage() {
     fetchScheduleCompliance()
       .then(setCompliance)
       .catch(() => setCompliance(null))
-  }, [canSeeCompliance])
+  }, [canSeeCompliance, complianceAttempt])
 
   const classesByDay = useMemo(() => {
     const map = new Map<string, DemoClass[]>()
@@ -168,11 +169,12 @@ export default function ClassesPage() {
     return map
   }, [classes])
 
-  const monthLabel = new Date(Date.UTC(year, month0, 1)).toLocaleDateString('es-CO', {
+  const rawMonth = new Date(Date.UTC(year, month0, 1)).toLocaleDateString('es-CO', {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',
   })
+  const monthLabel = rawMonth.charAt(0).toUpperCase() + rawMonth.slice(1) // "Noviembre de 2026" (CSS capitalize dejaba "De")
 
   function goToPrevMonth() {
     if (month0 === 0) {
@@ -206,7 +208,7 @@ export default function ClassesPage() {
     <div>
       <h1 className="mb-6 page-title">Calendario</h1>
 
-      {canSeeCompliance && <ScheduleComplianceBanner compliance={compliance} />}
+      {canSeeCompliance && <ScheduleComplianceBanner compliance={compliance} onPublished={() => setComplianceAttempt((n) => n + 1)} />}
 
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -219,7 +221,7 @@ export default function ClassesPage() {
             >
               <ChevronLeft strokeWidth={1.75} size={16} />
             </button>
-            <p className="min-w-[160px] text-center text-sm font-semibold capitalize text-slate-900">{monthLabel}</p>
+            <p className="min-w-[160px] text-center font-display text-xl font-bold text-[var(--ink)]">{monthLabel}</p>
             <button
               type="button"
               onClick={goToNextMonth}
@@ -293,7 +295,7 @@ export default function ClassesPage() {
                 key={cellIndex}
                 type="button"
                 onClick={() => openDay(dayIso, dayLabel)}
-                className="flex min-h-[92px] flex-col items-stretch gap-1 bg-white p-1.5 text-left transition-colors hover:bg-slate-50 sm:min-h-[108px] sm:p-2"
+                className="flex min-h-[64px] flex-col items-stretch gap-1 bg-white p-1.5 text-left transition-colors hover:bg-slate-50 sm:min-h-[108px] sm:p-2"
               >
                 <span
                   className={`mb-0.5 inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
@@ -303,7 +305,17 @@ export default function ClassesPage() {
                   {dayNumber}
                 </span>
 
-                <div className="flex flex-col gap-1">
+                {/* Movil: puntos de color por clase (los chips de texto no caben en 7 columnas); tocar el dia abre el detalle */}
+                <div className="flex flex-wrap content-start gap-1 sm:hidden" aria-hidden="true">
+                  {dayClasses.slice(0, 6).map((c) => (
+                    <span key={c.id} className="h-2 w-2 rounded-full" style={{ backgroundColor: PROGRAM_COLOR[c.program].solid }} />
+                  ))}
+                </div>
+                {dayClasses.length > 0 && (
+                  <span className="num text-[11px] font-bold text-[var(--muted)] sm:hidden">{dayClasses.length}</span>
+                )}
+
+                <div className="hidden flex-col gap-1 sm:flex">
                   {visibleChips.map((c) => {
                     const style = PROGRAM_COLOR[c.program]
                     return (

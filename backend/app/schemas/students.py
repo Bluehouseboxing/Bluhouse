@@ -14,3 +14,6 @@ class StudentResponse(BaseModel):
     membership_expires_at: str
     last_attendance_at: str
     enrolled_programs: list[str]
+    plan_name: str | None = None
+    # True si su plan es ilimitado: ahi classes_remaining = 0 no significa que no tenga clases.
+    unlimited: bool = False

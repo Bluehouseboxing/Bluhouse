@@ -51,6 +51,9 @@ export interface DemoStudent {
    * en el otro, o en ambos. Usado por el Calendario para arrancar filtrado
    * en lo que el alumno tiene contratado. */
   enrolled_programs: ('BOX' | 'BETS')[]
+  /** Solo con API real: plan vigente y si es ilimitado (0 clases en un plan ilimitado no es "sin clases"). */
+  plan_name?: string | null
+  unlimited?: boolean
 }
 
 export const DEMO_STUDENTS: DemoStudent[] = [
@@ -273,15 +276,13 @@ export function getDemoClassesForMonth(year: number, month0: number): DemoClass[
 
 export const PROGRAM_LABEL: Record<ClassProgram, string> = {
   BOX: 'Box',
-  BETS: 'Estudio Funcional (BETS)',
+  BETS: 'BETS',
   BOX_KIDS: 'Box Kids',
 }
 
-export const PROGRAM_EMOJI: Record<ClassProgram, string> = {
-  BOX: '🥊',
-  BETS: '💪',
-  BOX_KIDS: '🧒',
-}
+// Sin emojis: el club es premium y cada programa se distingue con su color (PROGRAM_COLOR). Se conserva el mapa
+// vacio para no romper los usos existentes.
+export const PROGRAM_EMOJI: Record<ClassProgram, string> = { BOX: '', BETS: '', BOX_KIDS: '' }
 
 /** Colores distintos y consistentes por programa, reutilizados en chips del
  * calendario, el filtro de tabs y el banner de cumplimiento de programacion. */

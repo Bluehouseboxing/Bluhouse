@@ -45,8 +45,8 @@ function Body({ voucher, busy, onDecide }: { voucher: DemoVoucher; busy: boolean
 
   return (
     <div>
-      <div className="mb-4 flex min-h-[220px] items-center justify-center overflow-hidden rounded-lg bg-slate-100">
-        {url && <img src={url} alt={`Comprobante de pago de ${voucher.student_name}`} className="max-h-[60vh] w-full object-contain" />}
+      <div className="mb-4 flex min-h-[160px] items-center justify-center overflow-hidden rounded-lg bg-slate-100">
+        {url && <img src={url} alt={`Comprobante de pago de ${voucher.student_name}`} className="max-h-[38vh] w-full object-contain sm:max-h-[60vh]" />}
         {!url && !failed && <Skeleton className="h-56 w-full" />}
         {failed && (
           <div className="flex flex-col items-center gap-2 p-6 text-center text-sm text-slate-500">

@@ -14,3 +14,4 @@ build/
 
 # comprobantes de pago guardados en local (desarrollo)
 backend/.local-proofs/
+backend/.dev-credentials

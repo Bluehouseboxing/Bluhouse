@@ -36,6 +36,7 @@ import EmptyState from '../components/ui/EmptyState'
 import { GloveArt } from '../components/ui/illustrations'
 import LoadError from '../components/ui/LoadError'
 import { dashboardToPesos } from '../lib/apiTypes'
+import AdminHome from './dashboards/AdminHome'
 import StudentHome from './dashboards/StudentHome'
 import CoachHome from './dashboards/CoachHome'
 import PartnerHome from './dashboards/PartnerHome'
@@ -937,6 +938,7 @@ export default function DashboardPage() {
     if (user.role === 'STUDENT') return <StudentHome firstName={firstName} />
     if (user.role === 'COACH') return <CoachHome userId={user.id} firstName={firstName} />
     if (user.role === 'PARTNER') return <PartnerHome fullName={user.full_name} />
+    if (user.role === 'SUPERADMIN') return <AdminHome kpis={kpis} />
   }
 
   if (user.role === 'COACH') {
