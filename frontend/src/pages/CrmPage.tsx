@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { DragEvent, FormEvent } from 'react'
 import { Phone, Plus } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Avatar from '../components/ui/Avatar'
 import Modal from '../components/ui/Modal'
 import Skeleton from '../components/ui/Skeleton'
+import LoadError from '../components/ui/LoadError'
+import { useResource } from '../hooks/useResource'
 import { useToast } from '../components/ui/Toast'
 import { api, ApiError } from '../lib/api'
 import { withDemoFallback } from '../lib/demoMode'
@@ -33,10 +35,16 @@ async function fetchLeads(): Promise<DemoLead[]> {
   return withDemoFallback(() => api.get<DemoLead[]>('/crm/leads'), DEMO_LEADS)
 }
 
+const NO_LEADS: DemoLead[] = []
+
 export default function CrmPage() {
   const { showToast } = useToast()
-  const [leads, setLeads] = useState<DemoLead[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const { data: leadsData, setData: setLeadsData, isLoading, error, reload } = useResource(fetchLeads)
+  const leads = leadsData ?? NO_LEADS
+  const setLeads = useCallback(
+    (update: (prev: DemoLead[]) => DemoLead[]) => setLeadsData((prev) => update(prev ?? NO_LEADS)),
+    [setLeadsData],
+  )
   const [draggedLeadId, setDraggedLeadId] = useState<string | null>(null)
   const [dragOverStatus, setDragOverStatus] = useState<LeadStatus | null>(null)
   const [addOpen, setAddOpen] = useState(false)
@@ -45,12 +53,6 @@ export default function CrmPage() {
   const [addChannel, setAddChannel] = useState<LeadChannel>('WHATSAPP')
   const [addError, setAddError] = useState<string | null>(null)
   const [isSubmittingLead, setIsSubmittingLead] = useState(false)
-
-  useEffect(() => {
-    fetchLeads()
-      .then(setLeads)
-      .finally(() => setIsLoading(false))
-  }, [])
 
   async function handleDrop(event: DragEvent<HTMLDivElement>, status: LeadStatus) {
     event.preventDefault()
@@ -199,6 +201,8 @@ export default function CrmPage() {
             </div>
           ))}
         </div>
+      ) : error && !leadsData ? (
+        <LoadError what="los leads" error={error} onRetry={reload} />
       ) : (
         <div className="grid grid-cols-1 gap-4 overflow-x-auto sm:grid-cols-2 lg:grid-cols-6">
           {COLUMNS.map((column) => {

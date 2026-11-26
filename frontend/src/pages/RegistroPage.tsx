@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CheckCircle2, MapPin, ShieldCheck } from 'lucide-react'
 import { api, ApiError } from '../lib/api'
 import { withDemoFallback } from '../lib/demoMode'
+import { useResource } from '../hooks/useResource'
 import { DEMO_MEMBERSHIP_PLANS, formatPlanPriceCOP, type DemoMembershipPlan } from '../lib/demoData'
 import gymConfig from '../config/gym.config'
 import BhbLogo from '../components/ui/BhbLogo'
@@ -66,12 +67,8 @@ export default function RegistroPage() {
   // "Elegir este plan" de la landing del gimnasio) se preselecciona solo, pero
   // el alumno igual puede cambiarlo o dejarlo en "Decidir despues" (nunca es
   // obligatorio para completar el registro).
-  const [plans, setPlans] = useState<DemoMembershipPlan[] | null>(null)
+  const { data: plans, error: plansError, reload: reloadPlans } = useResource(fetchMembershipPlans)
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(searchParams.get('plan'))
-
-  useEffect(() => {
-    fetchMembershipPlans().then(setPlans)
-  }, [])
 
   function update<K extends keyof RegistroForm>(key: K, value: RegistroForm[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -318,7 +315,15 @@ export default function RegistroPage() {
                         Esto ayuda a nuestro equipo a preparar tu cotización, pero puedes decidirlo después.
                       </p>
 
-                      {plans === null && <p className="mb-4 text-xs text-slate-400">Cargando planes...</p>}
+                      {plans === null && !plansError && <p className="mb-4 text-xs text-slate-400">Cargando planes...</p>}
+                      {plansError && !plans && (
+                        <p role="alert" className="mb-4 text-xs text-slate-500">
+                          No pudimos cargar los planes. Puedes continuar sin elegir uno.{' '}
+                          <button type="button" onClick={reloadPlans} className="font-semibold text-[var(--brand-primary)] underline">
+                            Reintentar
+                          </button>
+                        </p>
+                      )}
 
                       <div className="mb-1 space-y-2">
                         {plans?.map((plan) => {

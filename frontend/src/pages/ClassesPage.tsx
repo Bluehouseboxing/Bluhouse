@@ -7,6 +7,7 @@ import ScheduleComplianceBanner from '../components/class/ScheduleComplianceBann
 import { useAuth } from '../hooks/useAuth'
 import { api } from '../lib/api'
 import { withDemoFallback } from '../lib/demoMode'
+import LoadError from '../components/ui/LoadError'
 import {
   DEMO_SCHEDULE_COMPLIANCE,
   DEMO_STUDENTS,
@@ -127,15 +128,32 @@ export default function ClassesPage() {
   const [selectedDay, setSelectedDay] = useState<{ iso: string; label: string } | null>(null)
   const [selectedClass, setSelectedClass] = useState<DemoClass | null>(null)
 
+  const [classesError, setClassesError] = useState<Error | null>(null)
+  const [classesAttempt, setClassesAttempt] = useState(0)
+
   useEffect(() => {
+    let stale = false
     setClasses(null)
-    fetchClassesForMonth(year, month0, programFilter).then(setClasses)
-  }, [year, month0, programFilter])
+    setClassesError(null)
+    fetchClassesForMonth(year, month0, programFilter)
+      .then((result) => {
+        if (!stale) setClasses(result)
+      })
+      .catch((err: unknown) => {
+        if (!stale) setClassesError(err instanceof Error ? err : new Error(String(err)))
+      })
+    return () => {
+      stale = true
+    }
+  }, [year, month0, programFilter, classesAttempt])
 
   const canSeeCompliance = user?.role === 'SUPERADMIN' || user?.role === 'COACH'
   useEffect(() => {
     if (!canSeeCompliance) return
-    fetchScheduleCompliance().then(setCompliance)
+    // El aviso de cumplimiento es secundario: si falla, el calendario sigue funcionando.
+    fetchScheduleCompliance()
+      .then(setCompliance)
+      .catch(() => setCompliance(null))
   }, [canSeeCompliance])
 
   const classesByDay = useMemo(() => {
@@ -243,7 +261,13 @@ export default function ClassesPage() {
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-px overflow-hidden rounded-b-lg bg-slate-100">
+        {classesError && (
+          <div className="mt-3">
+            <LoadError what="las clases del mes" error={classesError} onRetry={() => setClassesAttempt((n) => n + 1)} />
+          </div>
+        )}
+
+        <div className={`grid grid-cols-7 gap-px overflow-hidden rounded-b-lg bg-slate-100 ${classesError ? 'hidden' : ''}`}>
           {Array.from({ length: totalCells }).map((_, cellIndex) => {
             const dayNumber = cellIndex - firstWeekday + 1
             const inMonth = dayNumber >= 1 && dayNumber <= daysInMonth

@@ -7,6 +7,8 @@ import Avatar from '../components/ui/Avatar'
 import Skeleton, { SkeletonCard, SkeletonRow } from '../components/ui/Skeleton'
 import PrintableReport, { printReport } from '../components/ui/PrintableReport'
 import { useToast } from '../components/ui/Toast'
+import LoadError from '../components/ui/LoadError'
+import { useResource } from '../hooks/useResource'
 import { api } from '../lib/api'
 import { DEMO_MODE, withDemoFallback } from '../lib/demoMode'
 import { downloadCsv } from '../lib/exportCsv'
@@ -20,16 +22,13 @@ async function fetchFinanceSummary(): Promise<DemoFinanceSummary> {
 
 export default function FinancePage() {
   const { showToast } = useToast()
-  const [summary, setSummary] = useState<DemoFinanceSummary | null>(null)
+  const { data: summary, error, reload } = useResource(fetchFinanceSummary)
   const [vouchers, setVouchers] = useState<DemoVoucher[]>([])
   const [resolvedVoucherIds, setResolvedVoucherIds] = useState<Record<string, 'APPROVED' | 'REJECTED'>>({})
 
   useEffect(() => {
-    fetchFinanceSummary().then((data) => {
-      setSummary(data)
-      setVouchers(data.pending_vouchers)
-    })
-  }, [])
+    if (summary) setVouchers(summary.pending_vouchers)
+  }, [summary])
 
   function handleExportCsv() {
     if (!summary) return
@@ -72,6 +71,15 @@ export default function FinancePage() {
     } finally {
       setBusyVoucherIds((prev) => ({ ...prev, [voucher.id]: false }))
     }
+  }
+
+  if (!summary && error) {
+    return (
+      <div>
+        <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Finanzas</h1>
+        <LoadError what="las finanzas" error={error} onRetry={reload} />
+      </div>
+    )
   }
 
   if (!summary) {

@@ -32,9 +32,12 @@ import RiskBadge, { type RiskLevel } from '../components/ui/RiskBadge'
 import Avatar from '../components/ui/Avatar'
 import StarRating from '../components/ui/StarRating'
 import Skeleton, { SkeletonCard, SkeletonRow } from '../components/ui/Skeleton'
+import LoadError from '../components/ui/LoadError'
+import NotConnected from '../components/ui/NotConnected'
+import { useResource } from '../hooks/useResource'
 import ClassRosterModal from '../components/class/ClassRosterModal'
 import { api } from '../lib/api'
-import { withDemoFallback } from '../lib/demoMode'
+import { DEMO_MODE, withDemoFallback } from '../lib/demoMode'
 import {
   DEMO_DASHBOARD,
   DEMO_CLASSES,
@@ -220,7 +223,8 @@ function RankingRow({ entry, index, highlight }: { entry: DemoStudentRankingEntr
 // ---------------------------------------------------------------------------
 function AdminDashboard({ kpis }: { kpis: DemoDashboard }) {
   const topRisk: RiskLevel = kpis.riskCounts.RED > 0 ? 'RED' : kpis.riskCounts.YELLOW > 0 ? 'YELLOW' : 'GREEN'
-  const gymAverageRating = averageRating(DEMO_CLASS_RATINGS)
+  // Las calificaciones aun no existen en la API: en modo real no se inventan.
+  const gymAverageRating = DEMO_MODE ? averageRating(DEMO_CLASS_RATINGS) : null
 
   const [criticalStudents, setCriticalStudents] = useState<DemoStudent[] | null>(null)
   useEffect(() => {
@@ -896,11 +900,16 @@ function StudentDashboard({ user }: { user: AuthUser }) {
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const [kpis, setKpis] = useState<DemoDashboard | null>(null)
+  const { data: kpis, error, reload } = useResource(fetchDashboardKpis)
 
-  useEffect(() => {
-    fetchDashboardKpis().then(setKpis)
-  }, [])
+  if (error && !kpis) {
+    return (
+      <div>
+        <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Inicio</h1>
+        <LoadError what="el panel de inicio" error={error} onRetry={reload} />
+      </div>
+    )
+  }
 
   if (!kpis || !user) {
     return (
@@ -916,6 +925,20 @@ export default function DashboardPage() {
             <SkeletonRow key={i} />
           ))}
         </Card>
+      </div>
+    )
+  }
+
+  if (!DEMO_MODE && user.role !== 'SUPERADMIN') {
+    // Estos paneles dependen de endpoints que aun no existen (agenda del coach, asistencias
+    // del alumno, rentabilidad del socio). Sin datos de ejemplo en modo real.
+    return (
+      <div>
+        <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Inicio</h1>
+        <NotConnected
+          title="Tu panel esta en construccion"
+          detail="Esta vista se conecta a la API en la siguiente fase. Mientras tanto usa el menu lateral: las secciones disponibles muestran datos reales."
+        />
       </div>
     )
   }

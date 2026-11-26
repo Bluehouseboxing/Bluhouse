@@ -44,8 +44,13 @@ Lo ya corregido está cubierto por pruebas automáticas. Esto es lo que **falta*
 - **Modo demo retirado:** el login y el selector de roles demo ya no existen y `VITE_DEMO_MODE` está en `false` también en
   desarrollo. Queda código muerto por borrar: `lib/demoData.ts` (se usa aún para los tipos y como valor de respaldo en
   las páginas) y `withDemoFallback`; hay que migrar esos tipos a `types/` y borrar los datos de ejemplo.
-- Con datos reales, una carga fallida muestra un aviso, pero la pantalla sigue en esqueleto: falta `useResource` con
-  estados de error y reintento en cada página.
+- **Hecho:** `useResource` + `LoadError` (carga / error / reintento) en Inicio, Alumnos, CRM, Reservas, Clases, Eventos,
+  Finanzas, Auditoría, WhatsApp y Registro. Una API caída ya no se ve como “no hay alumnos”.
+- **Hecho:** en modo real no se fabrican datos: campanita vacía, roster y boletas vacíos, calificaciones ocultas.
+- **Falta conectar (hoy muestran “en construcción” en modo real):** paneles de Coach, Alumno y Socio (agenda del coach,
+  asistencias, rentabilidad), `ProfilePage` y `SettingsPage` (aún leen `DEMO_*`), notificaciones, boletas de eventos,
+  roster por clase. Cada uno necesita su endpoint (`GET /bookings/me`, `/classes/{id}/roster`, `/notifications`, ...).
+- Por borrar cuando lo anterior esté conectado: `lib/demoData.ts` (mover los tipos a `types/`) y `withDemoFallback`.
 - Corregido: demo apagado por defecto, aprobación de pagos con confirmación real, sesión expirada, rutas con carga
   diferida, marca oficial, login accesible, service worker network-first.
 - Falta: check-in del coach contra `POST /bookings/{id}/check-in` (hoy es local), `GET /bookings/me` y

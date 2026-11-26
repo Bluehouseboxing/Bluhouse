@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { CalendarClock, CalendarX, CheckCircle2, Clock3 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Card from '../components/ui/Card'
 import IconChip from '../components/ui/IconChip'
 import { SkeletonRow } from '../components/ui/Skeleton'
+import LoadError from '../components/ui/LoadError'
+import { useResource } from '../hooks/useResource'
 import { useToast } from '../components/ui/Toast'
 import { api, ApiError } from '../lib/api'
 import { withDemoFallback } from '../lib/demoMode'
@@ -30,11 +32,7 @@ export default function BookingsPage() {
   const [classId, setClassId] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [state, setState] = useState<SubmitState>({ kind: 'idle' })
-  const [upcoming, setUpcoming] = useState<DemoBooking[] | null>(null)
-
-  useEffect(() => {
-    fetchMyBookings().then(setUpcoming)
-  }, [])
+  const { data: upcoming, error: upcomingError, reload: reloadUpcoming } = useResource(fetchMyBookings)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -138,7 +136,11 @@ export default function BookingsPage() {
             <p className="text-sm font-medium text-slate-900">Mis proximas reservas</p>
           </div>
 
-          {upcoming === null && (
+          {upcomingError && !upcoming && (
+            <LoadError what="tus reservas" error={upcomingError} onRetry={reloadUpcoming} />
+          )}
+
+          {upcoming === null && !upcomingError && (
             <div className="divide-y divide-slate-100">
               {Array.from({ length: 3 }).map((_, i) => (
                 <SkeletonRow key={i} />

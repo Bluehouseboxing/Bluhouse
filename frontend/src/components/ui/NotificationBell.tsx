@@ -1,3 +1,4 @@
+import { DEMO_MODE } from '../../lib/demoMode'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Bell, BellOff, Banknote, AlertTriangle, UserPlus, CalendarClock, Star, Dumbbell, Clock3 } from 'lucide-react'
@@ -49,6 +50,8 @@ export default function NotificationBell() {
   // cambia en caliente (DemoRoleSwitcher cambia de usuario sin recargar).
   const [notifications, setNotifications] = useState<DemoNotification[]>([])
   useEffect(() => {
+    // Sin API de notificaciones todavia: en modo real la campana queda vacia (nada inventado).
+    if (!DEMO_MODE) return
     setNotifications(DEMO_NOTIFICATIONS.filter((n) => !user || n.audience.includes(user.role)))
   }, [user?.role])
 

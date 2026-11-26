@@ -1,3 +1,4 @@
+import { DEMO_MODE } from '../../lib/demoMode'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, QrCode, Ticket as TicketIcon } from 'lucide-react'
 import Modal from '../ui/Modal'
@@ -24,7 +25,7 @@ export default function TicketsModal({ event, onClose }: TicketsModalProps) {
     setSelectedTicket(null)
   }, [event?.id])
 
-  const tickets = event ? DEMO_TICKETS.filter((t) => t.event_id === event.id) : []
+  const tickets = event && DEMO_MODE ? DEMO_TICKETS.filter((t) => t.event_id === event.id) : []
 
   return (
     <Modal

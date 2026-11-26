@@ -1,3 +1,4 @@
+import { DEMO_MODE } from './demoMode'
 import { DEMO_STUDENTS, type DemoClass, type DemoStudent } from './demoData'
 
 export interface RosterEntry {
@@ -21,6 +22,8 @@ function hashId(id: string): number {
  * que ninguna clase se vea vacia en la demo.
  */
 export function buildRoster(classItem: DemoClass): RosterEntry[] {
+  // Sin GET /classes/{id}/roster no hay lista real: en modo real no se fabrica una.
+  if (!DEMO_MODE) return []
   const total = DEMO_STUDENTS.length
   const offset = hashId(classItem.id) % total
 

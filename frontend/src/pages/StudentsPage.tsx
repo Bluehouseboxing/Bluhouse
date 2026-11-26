@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, AlertTriangle, Phone, CalendarClock, History, ShieldCheck, Users, FileDown, Printer } from 'lucide-react'
 import { motion } from 'framer-motion'
@@ -9,6 +9,8 @@ import RiskBadge from '../components/ui/RiskBadge'
 import Modal from '../components/ui/Modal'
 import PrintableReport, { printReport } from '../components/ui/PrintableReport'
 import Skeleton from '../components/ui/Skeleton'
+import LoadError from '../components/ui/LoadError'
+import { useResource } from '../hooks/useResource'
 import { downloadCsv } from '../lib/exportCsv'
 import { api } from '../lib/api'
 import { withDemoFallback } from '../lib/demoMode'
@@ -25,6 +27,8 @@ import {
 async function fetchStudents(): Promise<DemoStudent[]> {
   return withDemoFallback(() => api.get<DemoStudent[]>('/students'), DEMO_STUDENTS)
 }
+
+const NO_STUDENTS: DemoStudent[] = []
 
 type QuickFilter = 'ALL' | 'RED' | 'YELLOW' | 'GREEN' | 'PAID_NOT_TRAINING'
 
@@ -47,14 +51,8 @@ export default function StudentsPage() {
   const [search, setSearch] = useState('')
   const [quickFilter, setQuickFilter] = useState<QuickFilter>('ALL')
   const [selectedStudent, setSelectedStudent] = useState<DemoStudent | null>(null)
-  const [students, setStudents] = useState<DemoStudent[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-
-  useEffect(() => {
-    fetchStudents()
-      .then(setStudents)
-      .finally(() => setIsLoading(false))
-  }, [])
+  const { data, isLoading, error, reload } = useResource(fetchStudents)
+  const students = data ?? NO_STUDENTS
 
   const paidNotTrainingCount = useMemo(() => students.filter(paidButNotTraining).length, [students])
 
@@ -218,7 +216,12 @@ export default function StudentsPage() {
               ))}
             </tbody>
           </table>
-          {!isLoading && filteredStudents.length === 0 && (
+          {error && !data && (
+            <div className="p-4">
+              <LoadError what="los alumnos" error={error} onRetry={reload} />
+            </div>
+          )}
+          {!isLoading && !error && filteredStudents.length === 0 && (
             <div className="flex flex-col items-center gap-3 py-10 text-center text-slate-500">
               <IconChip icon={Users} color="slate" size="lg" />
               <p className="text-sm">No hay alumnos que coincidan con el filtro.</p>

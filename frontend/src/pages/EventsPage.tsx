@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Swords, MapPin, Ticket } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Card from '../components/ui/Card'
 import IconChip from '../components/ui/IconChip'
+import LoadError from '../components/ui/LoadError'
+import { useResource } from '../hooks/useResource'
 import Skeleton from '../components/ui/Skeleton'
 import TicketsModal from '../components/events/TicketsModal'
 import { api } from '../lib/api'
@@ -57,18 +59,16 @@ async function fetchEvents(): Promise<DemoEvent[]> {
 }
 
 export default function EventsPage() {
-  const [events, setEvents] = useState<DemoEvent[] | null>(null)
+  const { data: events, error, reload } = useResource(fetchEvents)
   const [ticketsEvent, setTicketsEvent] = useState<DemoEvent | null>(null)
-
-  useEffect(() => {
-    fetchEvents().then(setEvents)
-  }, [])
 
   return (
     <div>
       <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Eventos</h1>
 
-      {events === null && (
+      {error && !events && <LoadError what="los eventos" error={error} onRetry={reload} />}
+
+      {events === null && !error && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {Array.from({ length: 2 }).map((_, i) => (
             <Card key={i}>

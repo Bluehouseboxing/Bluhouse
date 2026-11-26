@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Search,
@@ -21,6 +21,8 @@ import Skeleton from '../components/ui/Skeleton'
 import { downloadCsv } from '../lib/exportCsv'
 import { api } from '../lib/api'
 import { withDemoFallback } from '../lib/demoMode'
+import LoadError from '../components/ui/LoadError'
+import { useResource } from '../hooks/useResource'
 import { DEMO_AUDIT_LOG, ROLE_LABEL_ES, type DemoAuditEntry } from '../lib/demoData'
 
 async function fetchAuditLog(): Promise<DemoAuditEntry[]> {
@@ -86,17 +88,13 @@ function roleLabel(role: string): string {
   return ROLE_LABEL_ES[role as keyof typeof ROLE_LABEL_ES] ?? role
 }
 
+const NO_AUDIT: DemoAuditEntry[] = []
+
 export default function AuditLogPage() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<ActionCategory>('ALL')
-  const [auditLog, setAuditLog] = useState<DemoAuditEntry[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-
-  useEffect(() => {
-    fetchAuditLog()
-      .then(setAuditLog)
-      .finally(() => setIsLoading(false))
-  }, [])
+  const { data, isLoading, error, reload } = useResource(fetchAuditLog)
+  const auditLog = data ?? NO_AUDIT
 
   const sortedLog = useMemo(
     () => [...auditLog].sort((a, b) => b.created_at.localeCompare(a.created_at)),
@@ -247,7 +245,12 @@ export default function AuditLogPage() {
               })}
             </tbody>
           </table>
-          {!isLoading && filteredLog.length === 0 && (
+          {error && !data && (
+            <div className="p-4">
+              <LoadError what="el registro de auditoria" error={error} onRetry={reload} />
+            </div>
+          )}
+          {!isLoading && !error && filteredLog.length === 0 && (
             <div className="flex flex-col items-center gap-3 py-10 text-center text-slate-500">
               <IconChip icon={ShieldCheck} color="slate" size="lg" />
               <p className="text-sm">No hay eventos que coincidan con el filtro.</p>

@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
 import { MessageCircle, CheckCircle2, XCircle } from 'lucide-react'
 import Card from '../components/ui/Card'
 import IconChip from '../components/ui/IconChip'
 import Avatar from '../components/ui/Avatar'
 import { api } from '../lib/api'
 import { withDemoFallback } from '../lib/demoMode'
+import LoadError from '../components/ui/LoadError'
+import { useResource } from '../hooks/useResource'
 import { DEMO_WHATSAPP, type DemoWhatsappStatus } from '../lib/demoData'
 
 async function fetchWhatsappStatus(): Promise<DemoWhatsappStatus> {
@@ -12,17 +13,14 @@ async function fetchWhatsappStatus(): Promise<DemoWhatsappStatus> {
 }
 
 export default function WhatsappConnectionPage() {
-  const [status, setStatus] = useState<DemoWhatsappStatus | null>(null)
-
-  useEffect(() => {
-    fetchWhatsappStatus().then(setStatus)
-  }, [])
+  const { data: status, error, reload } = useResource(fetchWhatsappStatus)
 
   return (
     <div>
       <h1 className="mb-6 font-display text-2xl font-bold tracking-tight text-slate-900">Conexion WhatsApp</h1>
 
-      {status === null && <p className="text-sm text-slate-500">Consultando estado...</p>}
+      {error && !status && <LoadError what="el estado de WhatsApp" error={error} onRetry={reload} />}
+      {status === null && !error && <p className="text-sm text-slate-500">Consultando estado...</p>}
 
       {status && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
