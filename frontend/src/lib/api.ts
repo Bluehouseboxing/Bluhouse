@@ -98,6 +98,12 @@ export const api = {
     request<T>(path, { ...options, method: 'PATCH', body }),
   delete: <T>(path: string, options?: RequestOptions) =>
     request<T>(path, { ...options, method: 'DELETE' }),
+  /** Descarga un archivo binario (p. ej. el comprobante de un pago) con la sesion del usuario. */
+  getBlob: async (path: string): Promise<Blob> => {
+    const response = await fetch(`${API_BASE_URL}${path}`, { credentials: 'include' })
+    if (!response.ok) throw new ApiError(response.status, null)
+    return response.blob()
+  },
 }
 
 export { API_BASE_URL }

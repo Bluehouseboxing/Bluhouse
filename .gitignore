@@ -11,3 +11,6 @@ build/
 .DS_Store
 
 .pytest_cache/
+
+# comprobantes de pago guardados en local (desarrollo)
+backend/.local-proofs/

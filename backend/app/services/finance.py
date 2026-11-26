@@ -1,8 +1,10 @@
+import asyncio
 import uuid
 from datetime import date, datetime, timedelta, timezone
 
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.timezone import BOGOTA, today_bogota
@@ -13,13 +15,22 @@ from app.models.pos import Sale
 from app.models.user import PartnerProfile, StudentProfile, User
 from app.schemas.finance import ExpenseCreate, PaymentApproveRequest, PaymentCreate, PaymentRejectRequest
 from app.services.audit import write_audit_log
-from app.services.image_validation import validate_proof_image
+from app.services.image_validation import normalize_proof_image, validate_proof_image
 from app.services.payroll import calculate_payroll_for_coach
-from app.services.storage import upload_proof_image
+from app.services.storage import StorageNotConfiguredError, read_proof_image, upload_proof_image
 
 # --------------------------------------------------------------------------
 # Payments
 # --------------------------------------------------------------------------
+
+
+MAX_PAYMENT_CENTS = 5_000_000_000  # 50 millones de pesos: un valor mayor es casi seguro un error de digitacion
+
+
+async def _find_by_idempotency_key(db: AsyncSession, *, tenant_id: uuid.UUID, key: str) -> Payment | None:
+    return (
+        await db.execute(select(Payment).where(Payment.tenant_id == tenant_id, Payment.idempotency_key == key))
+    ).scalar_one_or_none()
 
 
 async def create_payment(
@@ -30,16 +41,73 @@ async def create_payment(
     file_bytes: bytes,
     actor_user_id: uuid.UUID,
     actor_ip: str | None = None,
+    idempotency_key: str | None = None,
 ) -> Payment:
-    # Magic bytes/size are checked BEFORE anything is sent to storage --
-    # the declared Content-Type on the multipart part and the filename are
-    # never trusted here.
+    if body.amount_cents > MAX_PAYMENT_CENTS:
+        raise HTTPException(status_code=422, detail="Amount is above the allowed maximum")
+
+    # Reintento del mismo envio (doble clic, red lenta): devuelve el pago ya creado en vez de duplicarlo.
+    # Solo vale para el mismo usuario; una clave ajena nunca revela ni reutiliza el pago de otro.
+    if idempotency_key:
+        existing = await _find_by_idempotency_key(db, tenant_id=tenant_id, key=idempotency_key)
+        if existing is not None:
+            if existing.created_by_user_id != actor_user_id:
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Idempotency key already used")
+            return existing
+
+    # El pagador y el plan DEBEN ser de este club: antes se confiaba en los UUID del formulario, asi que un
+    # pago podia apuntar a un alumno o plan de otro club (y al aprobarse, regalarle una membresia).
+    if body.payer_user_id is not None:
+        payer = (
+            await db.execute(
+                select(User.id).where(
+                    User.id == body.payer_user_id,
+                    User.tenant_id == tenant_id,
+                    User.role == UserRole.STUDENT,
+                    User.is_active.is_(True),
+                )
+            )
+        ).scalar_one_or_none()
+        if payer is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Payer not found")
+    if body.membership_plan_id is not None:
+        plan_ok = (
+            await db.execute(
+                select(MembershipPlan.id).where(
+                    MembershipPlan.id == body.membership_plan_id,
+                    MembershipPlan.tenant_id == tenant_id,
+                    MembershipPlan.is_active.is_(True),
+                )
+            )
+        ).scalar_one_or_none()
+        if plan_ok is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Membership plan not found")
+
+    # Firma/tamano primero (barato), luego decodificar y re-codificar: elimina EXIF y cargas embebidas,
+    # rechaza archivos que parecen imagen pero no lo son y da la huella de los pixeles.
     try:
-        content_type = validate_proof_image(file_bytes)
+        validate_proof_image(file_bytes)
+        clean_bytes, content_type, digest = normalize_proof_image(file_bytes)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
-    file_key = upload_proof_image(file_bytes, content_type)
+    duplicate = (
+        await db.execute(
+            select(Payment.id).where(
+                Payment.tenant_id == tenant_id,
+                Payment.proof_sha256 == digest,
+                Payment.status != PaymentStatus.REJECTED,
+            )
+        )
+    ).scalar_one_or_none()
+    if duplicate is not None:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This proof was already used for another payment")
+
+    try:
+        # boto3 es sincrono: fuera del event loop para no congelar al resto de usuarios durante la subida.
+        file_key = await asyncio.to_thread(upload_proof_image, clean_bytes, content_type)
+    except StorageNotConfiguredError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Proof storage is not configured") from exc
 
     payment = Payment(
         tenant_id=tenant_id,
@@ -50,10 +118,18 @@ async def create_payment(
         payer_user_id=body.payer_user_id,
         membership_plan_id=body.membership_plan_id,
         proof_file_key=file_key,
+        proof_sha256=digest,
+        idempotency_key=idempotency_key,
+        created_by_user_id=actor_user_id,
         notes=body.notes,
     )
     db.add(payment)
-    await db.flush()
+    try:
+        await db.flush()
+    except IntegrityError as exc:
+        # Carrera: dos envios simultaneos pasaron las comprobaciones; los indices unicos deciden.
+        await db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Duplicate payment or proof") from exc
 
     await write_audit_log(
         db,
@@ -67,6 +143,19 @@ async def create_payment(
     )
     await db.commit()
     return payment
+
+
+async def get_payment_proof(db: AsyncSession, *, tenant_id: uuid.UUID, payment_id: uuid.UUID) -> tuple[bytes, str]:
+    """Comprobante de un pago del club (el admin lo ve ANTES de aprobar)."""
+    payment = (
+        await db.execute(select(Payment).where(Payment.id == payment_id, Payment.tenant_id == tenant_id))
+    ).scalar_one_or_none()
+    if payment is None or not payment.proof_file_key:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proof not found")
+    try:
+        return await asyncio.to_thread(read_proof_image, payment.proof_file_key)
+    except (StorageNotConfiguredError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="Proof is not available") from exc
 
 
 async def list_payments(
@@ -440,8 +529,9 @@ async def get_finance_summary(db: AsyncSession, *, tenant_id: uuid.UUID) -> dict
 
     pending_rows = (
         await db.execute(
-            select(Payment, User.full_name)
+            select(Payment, User.full_name, MembershipPlan.name, MembershipPlan.price_cents)
             .join(User, User.id == Payment.payer_user_id, isouter=True)
+            .join(MembershipPlan, MembershipPlan.id == Payment.membership_plan_id, isouter=True)
             .where(Payment.tenant_id == tenant_id, Payment.status == PaymentStatus.PENDING_REVIEW)
             .order_by(Payment.created_at.desc())
         )
@@ -453,8 +543,11 @@ async def get_finance_summary(db: AsyncSession, *, tenant_id: uuid.UUID) -> dict
             "concept": _VOUCHER_CONCEPT_LABEL.get(payment.source, "Otro"),
             "amount": payment.amount_cents,
             "submitted_at": payment.created_at.isoformat(),
+            "plan_name": plan_name,
+            "expected_amount": plan_price,
+            "has_proof": bool(payment.proof_file_key),
         }
-        for payment, payer_name in pending_rows
+        for payment, payer_name, plan_name, plan_price in pending_rows
     ]
 
     partner_rows = (

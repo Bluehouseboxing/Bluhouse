@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     R2_ACCESS_KEY_ID: str | None = None
     R2_SECRET_ACCESS_KEY: str | None = None
     R2_BUCKET: str | None = None
+    # Solo desarrollo local: carpeta donde guardar los comprobantes si R2 no esta configurado.
+    LOCAL_STORAGE_DIR: str | None = None
+
+    # SUPERADMIN sin MFA no puede aprobar pagos ni cerrar el mes (puede activarlo desde su perfil).
+    REQUIRE_ADMIN_MFA: bool = True
+    LOGIN_MAX_FAILED_ATTEMPTS: int = 5
+    LOGIN_LOCK_MINUTES: int = 15
 
     CORS_ORIGINS: str = "http://localhost:5173"
 

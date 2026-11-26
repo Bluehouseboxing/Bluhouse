@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from typing import Optional
 
-from sqlalchemy import ARRAY, Boolean, Date, DateTime, Enum, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import ARRAY, BigInteger, Boolean, Date, DateTime, Enum, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -25,8 +25,14 @@ class User(Base, UUIDPKMixin, TenantScopedMixin, TimestampMixin):
 
     hashed_password: Mapped[str] = mapped_column(String(255), nullable=False)
 
-    totp_secret: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    totp_secret: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)  # cifrado (ver core/crypto.py)
     mfa_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    totp_last_step: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)  # anti-replay del código TOTP
+
+    failed_login_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    locked_until: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Sube al cerrar sesión o cambiar la clave: los tokens emitidos antes dejan de valer.
+    token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 

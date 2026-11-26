@@ -68,7 +68,11 @@ export function financeSummaryToPesos(raw: DemoFinanceSummary): DemoFinanceSumma
     net_profit: centsToPesos(raw.net_profit),
     revenue_by_day: raw.revenue_by_day.map(centsToPesos),
     payroll: raw.payroll.map((p) => ({ ...p, amount: centsToPesos(p.amount) })),
-    pending_vouchers: raw.pending_vouchers.map((v) => ({ ...v, amount: centsToPesos(v.amount) })),
+    pending_vouchers: raw.pending_vouchers.map((v) => ({
+      ...v,
+      amount: centsToPesos(v.amount),
+      expected_amount: v.expected_amount == null ? null : centsToPesos(v.expected_amount),
+    })),
     partners: raw.partners.map((p) => ({ ...p, amount: centsToPesos(p.amount) })),
   }
 }

@@ -77,3 +77,39 @@ def validate_proof_image(file_bytes: bytes) -> str:
         raise ValueError("File is not a valid JPEG, PNG or WEBP image")
 
     return content_type
+
+
+# --------------------------------------------------------------------------
+# Normalizacion: el comprobante se DECODIFICA y se vuelve a codificar
+# --------------------------------------------------------------------------
+# Sirve para tres cosas: (1) descarta archivos que tienen firma de imagen pero no decodifican (polyglots),
+# (2) elimina EXIF/GPS y cualquier carga embebida, (3) produce la huella de los pixeles con la que se
+# detecta el mismo comprobante usado en varios pagos aunque cambien sus metadatos.
+
+MAX_PIXELS = 25_000_000  # ~5000x5000: por encima se rechaza (bomba de descompresion)
+MAX_SIDE = 2400  # se reduce para que el admin lo vea rapido y el almacenamiento no crezca sin limite
+
+
+def normalize_proof_image(file_bytes: bytes) -> tuple[bytes, str, str]:
+    """Devuelve (jpeg_limpio, 'image/jpeg', sha256_de_pixeles). Lanza ValueError si no es una imagen valida."""
+    import hashlib
+    import io
+
+    from PIL import Image, ImageOps, UnidentifiedImageError
+
+    Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+    try:
+        with Image.open(io.BytesIO(file_bytes)) as img:
+            if img.width * img.height > MAX_PIXELS:
+                raise ValueError("Image is too large")
+            img = ImageOps.exif_transpose(img)  # respeta la orientacion y luego se descartan los metadatos
+            img = img.convert("RGB")
+            if max(img.size) > MAX_SIDE:
+                img.thumbnail((MAX_SIDE, MAX_SIDE))
+            pixels = img.tobytes()
+            digest = hashlib.sha256(img.size[0].to_bytes(4, "big") + img.size[1].to_bytes(4, "big") + pixels).hexdigest()
+            out = io.BytesIO()
+            img.save(out, format="JPEG", quality=88, optimize=True)
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError) as exc:
+        raise ValueError("File is not a valid JPEG, PNG or WEBP image") from exc
+    return out.getvalue(), "image/jpeg", digest

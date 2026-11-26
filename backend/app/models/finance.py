@@ -37,6 +37,12 @@ class Payment(Base, UUIDPKMixin, TenantScopedMixin, TimestampMixin):
         "side of the relationship).",
     )
     proof_file_key: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    # SHA-256 de los píxeles decodificados del comprobante (no del archivo: cambiar metadatos no lo evade).
+    proof_sha256: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    idempotency_key: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    created_by_user_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
 
     approved_by_user_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id"), nullable=True

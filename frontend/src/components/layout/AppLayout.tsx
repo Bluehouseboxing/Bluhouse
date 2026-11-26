@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Menu } from 'lucide-react'
+import { Menu, ShieldAlert } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../../hooks/useAuth'
 import Sidebar from './Sidebar'
 import NotificationBell from '../ui/NotificationBell'
 import gymConfig from '../../config/gym.config'
@@ -10,6 +11,7 @@ import gymConfig from '../../config/gym.config'
 export default function AppLayout({ children }: { children: ReactNode }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const location = useLocation()
+  const { user } = useAuth()
 
   // Patron de "app shell": el contenedor exterior se fija a la altura del
   // viewport UNA sola vez (h-screen + overflow-hidden) y es lo unico que la
@@ -41,6 +43,14 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <NotificationBell />
           </div>
         </header>
+
+        {user?.mfa_setup_required && location.pathname !== '/perfil' && (
+          <div role="status" className="flex flex-shrink-0 flex-wrap items-center gap-x-3 gap-y-1 bg-amber-50 px-4 py-2 text-sm text-amber-900 print:hidden">
+            <ShieldAlert size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>Activa la verificacion en dos pasos: sin ella no puedes aprobar pagos ni cerrar el mes.</span>
+            <Link to="/perfil" className="font-semibold underline">Activarla ahora</Link>
+          </div>
+        )}
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 print:overflow-visible print:p-0">
           <AnimatePresence mode="wait">

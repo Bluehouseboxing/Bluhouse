@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Wallet, Receipt, Users2, TrendingUp, Check, X, FileDown, Printer } from 'lucide-react'
+import { Wallet, Receipt, Users2, TrendingUp, FileDown, Printer } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Card from '../components/ui/Card'
 import IconChip, { type IconChipColor } from '../components/ui/IconChip'
@@ -8,8 +8,9 @@ import Skeleton, { SkeletonCard, SkeletonRow } from '../components/ui/Skeleton'
 import PrintableReport, { printReport } from '../components/ui/PrintableReport'
 import { useToast } from '../components/ui/Toast'
 import LoadError from '../components/ui/LoadError'
+import VoucherReviewModal from '../components/finance/VoucherReviewModal'
 import { useResource } from '../hooks/useResource'
-import { api } from '../lib/api'
+import { api, ApiError } from '../lib/api'
 import { DEMO_MODE, withDemoFallback } from '../lib/demoMode'
 import { financeSummaryToPesos } from '../lib/apiTypes'
 import { downloadCsv } from '../lib/exportCsv'
@@ -56,6 +57,7 @@ export default function FinancePage() {
   // backend confirma. Antes se mostraba el exito primero y se tragaba el error, de modo que
   // el dueño podia creer que aprobo un pago que nunca se registro. En modo demo no hay backend.
   const [busyVoucherIds, setBusyVoucherIds] = useState<Record<string, boolean>>({})
+  const [reviewing, setReviewing] = useState<DemoVoucher | null>(null)
 
   async function resolveVoucher(voucher: DemoVoucher, decision: 'APPROVED' | 'REJECTED') {
     if (busyVoucherIds[voucher.id]) return
@@ -65,14 +67,21 @@ export default function FinancePage() {
         await api.post(`/finance/payments/${voucher.id}/${decision === 'APPROVED' ? 'approve' : 'reject'}`, {})
       }
       setResolvedVoucherIds((prev) => ({ ...prev, [voucher.id]: decision }))
+      setReviewing(null)
       showToast(
         decision === 'APPROVED'
           ? `Comprobante de ${voucher.student_name} aprobado.`
           : `Comprobante de ${voucher.student_name} rechazado.`,
         decision === 'APPROVED' ? 'success' : 'error',
       )
-    } catch {
-      showToast(`No se pudo ${decision === 'APPROVED' ? 'aprobar' : 'rechazar'} el comprobante de ${voucher.student_name}. Intenta de nuevo.`, 'error')
+    } catch (err) {
+      const detail = err instanceof ApiError ? JSON.stringify(err.body ?? '') : ''
+      showToast(
+        err instanceof ApiError && err.status === 403 && detail.includes('MFA')
+          ? 'Para aprobar pagos activa la verificacion en dos pasos en tu perfil.'
+          : `No se pudo ${decision === 'APPROVED' ? 'aprobar' : 'rechazar'} el comprobante de ${voucher.student_name}. Intenta de nuevo.`,
+        'error',
+      )
     } finally {
       setBusyVoucherIds((prev) => ({ ...prev, [voucher.id]: false }))
     }
@@ -178,26 +187,13 @@ export default function FinancePage() {
                       {decision === 'APPROVED' ? 'Aprobado' : 'Rechazado'}
                     </span>
                   ) : (
-                    <div className="flex gap-2">
-                      <motion.button
-                        whileTap={{ scale: 0.97 }}
-                        onClick={() => resolveVoucher(voucher, 'APPROVED')}
-                        disabled={busyVoucherIds[voucher.id]}
-                        className="flex min-h-10 items-center gap-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-[var(--risk-green)] hover:text-[#0a7a4b] disabled:cursor-wait disabled:opacity-50"
-                      >
-                        <Check strokeWidth={1.75} size={12} />
-                        Aprobar
-                      </motion.button>
-                      <motion.button
-                        whileTap={{ scale: 0.97 }}
-                        onClick={() => resolveVoucher(voucher, 'REJECTED')}
-                        disabled={busyVoucherIds[voucher.id]}
-                        className="flex min-h-10 items-center gap-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-[var(--risk-red)] hover:text-[#b3261e] disabled:cursor-wait disabled:opacity-50"
-                      >
-                        <X strokeWidth={1.75} size={12} />
-                        Rechazar
-                      </motion.button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => (DEMO_MODE ? resolveVoucher(voucher, 'APPROVED') : setReviewing(voucher))}
+                      className="min-h-[44px] rounded-md border border-slate-300 px-4 text-sm font-medium text-slate-700 transition-colors hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
+                    >
+                      Revisar
+                    </button>
                   )}
                 </div>
               )
@@ -239,6 +235,12 @@ export default function FinancePage() {
         </Card>
       </div>
       </PrintableReport>
+      <VoucherReviewModal
+        voucher={reviewing}
+        busy={reviewing ? !!busyVoucherIds[reviewing.id] : false}
+        onClose={() => setReviewing(null)}
+        onDecide={resolveVoucher}
+      />
     </div>
   )
 }

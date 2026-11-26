@@ -59,7 +59,13 @@ class TokenType(str, Enum):
 
 
 def _create_token(
-    *, user_id: uuid.UUID, tenant_id: uuid.UUID, role: UserRole, token_type: TokenType, expires_delta: timedelta
+    *,
+    user_id: uuid.UUID,
+    tenant_id: uuid.UUID,
+    role: UserRole,
+    token_type: TokenType,
+    expires_delta: timedelta,
+    token_version: int = 0,
 ) -> str:
     now = datetime.now(timezone.utc)
     payload = {
@@ -67,6 +73,7 @@ def _create_token(
         "tenant_id": str(tenant_id),
         "role": role.value,
         "type": token_type.value,
+        "ver": token_version,
         "jti": secrets.token_hex(16),
         "iat": now,
         "exp": now + expires_delta,
@@ -74,21 +81,23 @@ def _create_token(
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 
-def create_access_token(*, user_id: uuid.UUID, tenant_id: uuid.UUID, role: UserRole) -> str:
+def create_access_token(*, user_id: uuid.UUID, tenant_id: uuid.UUID, role: UserRole, token_version: int = 0) -> str:
     return _create_token(
         user_id=user_id,
         tenant_id=tenant_id,
         role=role,
+        token_version=token_version,
         token_type=TokenType.ACCESS,
         expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
     )
 
 
-def create_refresh_token(*, user_id: uuid.UUID, tenant_id: uuid.UUID, role: UserRole) -> str:
+def create_refresh_token(*, user_id: uuid.UUID, tenant_id: uuid.UUID, role: UserRole, token_version: int = 0) -> str:
     return _create_token(
         user_id=user_id,
         tenant_id=tenant_id,
         role=role,
+        token_version=token_version,
         token_type=TokenType.REFRESH,
         expires_delta=timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
     )
@@ -165,9 +174,10 @@ async def get_current_user(
     # activa es la base de datos. Así una cuenta desactivada o con rol cambiado pierde acceso de
     # inmediato, sin esperar a que venza el token (antes: hasta 20 min con el rol viejo).
     row = (
-        await db.execute(select(User.tenant_id, User.role, User.is_active).where(User.id == user_id))
+        await db.execute(select(User.tenant_id, User.role, User.is_active, User.token_version).where(User.id == user_id))
     ).one_or_none()
-    if row is None or not row.is_active:
+    # `ver` distinto = la sesion fue revocada (cierre de sesion o cambio de clave despues de emitir este token).
+    if row is None or not row.is_active or payload.get("ver", 0) != row.token_version:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
 
     return CurrentUser(id=user_id, tenant_id=row.tenant_id, role=row.role)
@@ -200,9 +210,26 @@ def generate_totp_secret() -> str:
 
 
 def verify_totp_code(secret: str, code: str) -> bool:
+    return verify_totp_step(secret, code) is not None
+
+
+def verify_totp_step(secret: str, code: str) -> int | None:
+    """Paso de 30 s al que corresponde el codigo (con +-1 de tolerancia), o None. El paso permite el
+    anti-replay: el llamador rechaza un paso <= al ultimo ya usado, asi un codigo espiado no se reutiliza."""
     import pyotp
 
-    return pyotp.TOTP(secret).verify(code, valid_window=1)
+    totp = pyotp.TOTP(secret)
+    now = datetime.now(timezone.utc)
+    for offset in (-1, 0, 1):
+        moment = now + timedelta(seconds=30 * offset)
+        if hmac.compare_digest(totp.at(moment), code):
+            return totp.timecode(moment)
+    return None
+
+
+# Hash de relleno: cuando el telefono no existe o la cuenta esta bloqueada se verifica contra este para que
+# la respuesta tarde lo mismo que con una cuenta real (si no, el tiempo delata que numeros estan registrados).
+DUMMY_PASSWORD_HASH = pwd_context.hash("relleno-para-igualar-tiempos")
 
 
 # --------------------------------------------------------------------------
@@ -257,3 +284,18 @@ def require_internal_webhook_secret(
 
     if not verify_internal_webhook_secret(x_internal_webhook_secret):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid webhook secret")
+
+
+async def require_admin_with_mfa(
+    current_user: CurrentUser = Depends(require_roles(UserRole.SUPERADMIN)),
+    db: AsyncSession = Depends(get_db),
+) -> CurrentUser:
+    """SUPERADMIN para acciones que mueven dinero. Con REQUIRE_ADMIN_MFA (por defecto) exige que la cuenta
+    tenga MFA activo: una clave filtrada sola ya no alcanza para aprobar pagos ni cerrar el mes."""
+    if settings.REQUIRE_ADMIN_MFA:
+        mfa = (await db.execute(select(User.mfa_enabled).where(User.id == current_user.id))).scalar_one_or_none()
+        if not mfa:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="MFA setup required: activa la verificacion en dos pasos en tu perfil"
+            )
+    return current_user

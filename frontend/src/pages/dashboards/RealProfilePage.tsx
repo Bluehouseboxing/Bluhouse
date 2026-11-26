@@ -4,6 +4,7 @@ import { LogOut, Users, Wallet } from 'lucide-react'
 import Card from '../../components/ui/Card'
 import Avatar from '../../components/ui/Avatar'
 import RiskBadge from '../../components/ui/RiskBadge'
+import AccountSecurity from './AccountSecurity'
 import { useAuth } from '../../hooks/useAuth'
 import { useResource } from '../../hooks/useResource'
 import { api } from '../../lib/api'
@@ -72,6 +73,8 @@ export default function RealProfilePage() {
           Cerrar sesion
         </button>
       </Card>
+
+      <AccountSecurity />
     </div>
   )
 }

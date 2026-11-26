@@ -1,12 +1,12 @@
 import uuid
 from datetime import date
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, Request, Response, UploadFile, status
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.rate_limit import client_ip
-from app.core.security import CurrentUser, UserRole, require_roles
+from app.core.security import CurrentUser, UserRole, require_admin_with_mfa, require_roles
 from app.db.session import get_db
 from app.models.enums import PaymentMethod, PaymentSource, PaymentStatus
 from app.schemas.finance import (
@@ -26,10 +26,12 @@ from app.services.finance import (
     create_payment,
     get_closing_or_404,
     get_finance_summary,
+    get_payment_proof,
     list_expenses,
     list_payments,
     reject_payment,
 )
+from app.services.image_validation import MAX_PROOF_IMAGE_BYTES
 from app.services.monthly_closing import close_month
 
 router = APIRouter()
@@ -59,6 +61,7 @@ async def post_payment(
     membership_plan_id: uuid.UUID | None = Form(default=None),
     notes: str | None = Form(default=None),
     proof_file: UploadFile = File(...),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key", min_length=8, max_length=80),
     db: AsyncSession = Depends(get_db),
     current_user: CurrentUser = Depends(
         require_roles(UserRole.SUPERADMIN, UserRole.PARTNER, UserRole.COACH, UserRole.STUDENT)
@@ -92,7 +95,10 @@ async def post_payment(
         # encoder with a SECOND 500 while trying to report the first error.
         detail = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail) from exc
-    file_bytes = await proof_file.read()
+    # Se lee a lo sumo el tope + 1 byte: un archivo enorme no se carga entero en memoria.
+    file_bytes = await proof_file.read(MAX_PROOF_IMAGE_BYTES + 1)
+    if len(file_bytes) > MAX_PROOF_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="File exceeds the 3MB limit")
     payment = await create_payment(
         db,
         tenant_id=current_user.tenant_id,
@@ -100,6 +106,7 @@ async def post_payment(
         file_bytes=file_bytes,
         actor_user_id=current_user.id,
         actor_ip=client_ip(request),
+        idempotency_key=idempotency_key,
     )
     return PaymentResponse.model_validate(payment)
 
@@ -114,13 +121,28 @@ async def get_payments(
     return [PaymentResponse.model_validate(payment) for payment in payments]
 
 
+@router.get("/payments/{payment_id}/proof")
+async def get_proof(
+    payment_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: CurrentUser = Depends(require_roles(UserRole.SUPERADMIN)),
+) -> Response:
+    data, content_type = await get_payment_proof(db, tenant_id=current_user.tenant_id, payment_id=payment_id)
+    # Documento financiero con datos personales: nunca cacheable ni interpretable como otro tipo.
+    return Response(
+        content=data,
+        media_type=content_type,
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Disposition": "inline"},
+    )
+
+
 @router.post("/payments/{payment_id}/approve", response_model=PaymentResponse)
 async def post_payment_approve(
     request: Request,
     payment_id: uuid.UUID,
     body: PaymentApproveRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: CurrentUser = Depends(require_roles(UserRole.SUPERADMIN)),
+    current_user: CurrentUser = Depends(require_admin_with_mfa),
 ) -> PaymentResponse:
     payment = await approve_payment(
         db,
@@ -139,7 +161,7 @@ async def post_payment_reject(
     payment_id: uuid.UUID,
     body: PaymentRejectRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: CurrentUser = Depends(require_roles(UserRole.SUPERADMIN)),
+    current_user: CurrentUser = Depends(require_admin_with_mfa),
 ) -> PaymentResponse:
     payment = await reject_payment(
         db,
@@ -197,7 +219,7 @@ async def post_monthly_closing(
     request: Request,
     body: MonthlyClosingCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: CurrentUser = Depends(require_roles(UserRole.SUPERADMIN)),
+    current_user: CurrentUser = Depends(require_admin_with_mfa),
 ) -> MonthlyClosingResponse:
     closing = await close_month(
         db,

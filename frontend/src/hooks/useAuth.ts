@@ -9,6 +9,9 @@ export interface AuthUser {
   id: string
   role: Role
   full_name: string
+  mfa_enabled?: boolean
+  /** SUPERADMIN sin MFA: el panel lo avisa y aprobar pagos / cerrar el mes quedan bloqueados. */
+  mfa_setup_required?: boolean
 }
 
 interface LoginPayload {
@@ -22,6 +25,8 @@ interface AuthContextValue {
   isLoading: boolean
   login: (payload: LoginPayload) => Promise<AuthUser>
   logout: () => Promise<void>
+  /** Vuelve a leer /auth/me (p. ej. despues de activar MFA). */
+  refreshUser: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -59,9 +64,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const refreshUser = useCallback(async () => {
+    setUser(await api.get<AuthUser>('/auth/me'))
+  }, [])
+
   const value = useMemo<AuthContextValue>(
-    () => ({ user, isLoading, login, logout }),
-    [user, isLoading, login, logout],
+    () => ({ user, isLoading, login, logout, refreshUser }),
+    [user, isLoading, login, logout, refreshUser],
   )
 
   return createElement(AuthContext.Provider, { value }, children)

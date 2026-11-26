@@ -157,6 +157,10 @@ class PendingVoucherResponse(BaseModel):
     concept: str
     amount: int
     submitted_at: str
+    # Para que el admin compare lo pagado con el precio del plan antes de aprobar (descuentos son decision suya).
+    plan_name: str | None = None
+    expected_amount: int | None = None
+    has_proof: bool = False
 
 
 class PartnerShareResponse(BaseModel):

@@ -26,6 +26,8 @@ os.environ["DATABASE_URL"] = TEST_DB
 os.environ.setdefault("SECRET_KEY", "test-secret-key-solo-para-pruebas-0123456789")
 os.environ.setdefault("WHATSAPP_INTERNAL_WEBHOOK_SECRET", "test-webhook-secret")
 os.environ.setdefault("COOKIE_SECURE", "false")
+# Los tests de pagos/cierres usan admins sin MFA; la exigencia tiene sus propios tests (test_payments_and_auth).
+os.environ.setdefault("REQUIRE_ADMIN_MFA", "false")
 
 import httpx  # noqa: E402
 from sqlalchemy import text  # noqa: E402

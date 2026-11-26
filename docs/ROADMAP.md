@@ -15,15 +15,20 @@ Lo ya corregido está cubierto por pruebas automáticas. Esto es lo que **falta*
 - `amount_cents` sin tope superior en el formulario de pagos (un valor > 2^63 da 500).
 
 ## Antes de usar el ERP con dinero real (backend)
-1. **Pagos:** validar que `payer_user_id` y `membership_plan_id` pertenezcan al tenant; hash SHA-256 del comprobante
-   con índice único (el mismo pantallazo no sirve para varios pagos); `Idempotency-Key` para evitar doble envío;
-   decidir si el monto debe igualar el precio del plan.
-2. **Comprobantes:** leer el archivo en streaming con tope (hoy `read()` sin límite), validar y re-codificar con Pillow
-   (polyglots, bombas de descompresión, EXIF), subir a S3 fuera del event loop y exponer URL prefirmada para que el
-   admin VEA el comprobante antes de aprobar (hoy aprueba a ciegas).
-3. **Autenticación:** mismo tiempo de respuesta si el teléfono no existe; no revelar que la contraseña es válida al pedir
-   MFA; bloqueo por cuenta; anti-replay de TOTP; cifrar `totp_secret`; refresh con rotación, detección de reuso y
-   revocación en logout; exigir MFA al SUPERADMIN.
+1. **Pagos — hecho:** pagador y plan validados contra el club, huella SHA-256 de los píxeles (la misma captura no sirve
+   para dos pagos; un rechazo la libera), `Idempotency-Key` contra el doble envío, tope de 50 millones de pesos.
+   **Falta decidir:** si el monto debe igualar el precio del plan (hoy el admin ve la diferencia y decide) y un
+   formulario en el ERP para que el alumno suba su comprobante (hoy solo existe `POST /finance/payments`).
+2. **Comprobantes — hecho:** lectura con tope (413), decodificado y re-codificado con Pillow (sin EXIF/GPS, bombas de
+   descompresión, polyglots), subida fuera del event loop, 503 si no hay almacenamiento, y el admin VE la imagen antes de
+   aprobar (`GET /finance/payments/{id}/proof`, solo SUPERADMIN, `no-store`). Para desarrollo: `LOCAL_STORAGE_DIR`.
+   **Falta:** configurar R2 real en Railway y probar la subida/lectura contra él (solo se probó con disco local).
+3. **Autenticación — hecho:** mismo tiempo de respuesta con teléfono inexistente, bloqueo de cuenta (5 fallos → 15 min),
+   anti-replay de TOTP, secreto TOTP cifrado (clave derivada con HKDF), activar MFA y cambiar clave desde el Perfil,
+   cerrar sesión / cambiar clave revoca los tokens (`token_version`), y el SUPERADMIN sin MFA no puede aprobar pagos ni
+   cerrar el mes (`REQUIRE_ADMIN_MFA`). **Falta:** detección de reuso del refresh token (hoy se revoca por versión, no por
+   token), códigos de recuperación de MFA (si se pierde el teléfono hay que resetear en la base), desactivar MFA, y que
+   “falta el código MFA” no confirme que la clave era correcta.
 4. **Tenant:** resolver el tenant desde el usuario (no “el primer tenant” en caché global); validar tenant en todos los
    FK (`coach_id`, `buyer_user_id`, joins de finanzas); considerar RLS en Postgres.
 5. **Concurrencia:** bloquear siempre `ClassSession` antes que `Booking` (hoy cancelar y promover a la vez puede dar

@@ -465,6 +465,10 @@ export interface DemoVoucher {
   concept: string
   amount: number
   submitted_at: string
+  /** Solo con API real: plan que dice pagar, su precio (pesos) y si hay imagen del comprobante. */
+  plan_name?: string | null
+  expected_amount?: number | null
+  has_proof?: boolean
 }
 
 export interface DemoPartnerShare {
