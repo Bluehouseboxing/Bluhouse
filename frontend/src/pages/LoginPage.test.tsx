@@ -24,7 +24,7 @@ describe('LoginPage', () => {
     await userEvent.type(screen.getByLabelText('Teléfono'), '+573001112233')
     await userEvent.type(screen.getByLabelText('Contraseña'), 'clave-incorrecta')
     await userEvent.click(screen.getByRole('button', { name: 'Ingresar' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Telefono o contraseña incorrectos')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Teléfono o contraseña incorrectos')
   })
 
   it('en producción no se ofrece "entrar sin credenciales"', () => {

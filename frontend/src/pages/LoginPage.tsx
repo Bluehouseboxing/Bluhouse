@@ -35,7 +35,7 @@ export default function LoginPage() {
         setNeedsMfa(true)
         setError('Ingresa el código de tu autenticador (MFA).')
       } else if (err instanceof ApiError) {
-        setError('Telefono o contraseña incorrectos.')
+        setError('Teléfono o contraseña incorrectos.')
       } else {
         setError('No se pudo conectar con el servidor.')
       }
