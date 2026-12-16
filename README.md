@@ -27,6 +27,19 @@ cd ../web && npm run dev                      # sitio público en http://localho
 
 Entra al ERP con el teléfono `+573058166733` (o `SEED_ADMIN_PHONE`) y la clave que pusiste en el seed. `scripts/dev-db.sh stop` apaga la base.
 
+### Con Docker (Windows, Mac o Linux sin Postgres ni Python instalados)
+
+```bash
+docker compose up -d --build                                                            # Postgres (5544) + API (8000)
+docker compose exec -e SEED_ADMIN_PASSWORD='elige-una-clave-larga' api python -m app.seed
+docker compose exec api python -m app.seed_dev                                          # datos de ejemplo (solo local)
+docker compose exec -e DEV_PASSWORD='12345678' api python -m app.dev_set_password       # una clave para las cuentas de prueba
+cd frontend && npm run dev                                                              # ERP en http://localhost:5173
+```
+
+`docker compose down` apaga todo; los datos quedan en el volumen `pgdata`. La API comparte la red del contenedor de
+Postgres para que `DATABASE_URL` apunte a `localhost` (requisito de `seed_dev` y `dev_set_password`).
+
 ### Datos de desarrollo (solo local)
 
 Una interfaz vacía engaña: para ver y probar el ERP con vida, `backend/app/seed_dev.py` crea alumnos, clases con

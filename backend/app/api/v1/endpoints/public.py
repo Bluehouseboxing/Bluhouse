@@ -155,6 +155,8 @@ class LeadForm(BaseModel):
     consent: bool
     # Señuelo anti-bots: un humano no ve este campo; si llega con contenido se descarta en silencio.
     website: str = Field(default="", max_length=200)
+    # "¿Cómo supiste de nosotros?" (Google, Instagram, referido...): se guarda en las notas del lead.
+    source: str = Field(default="", max_length=60)
 
     @field_validator("name")
     @classmethod
@@ -210,8 +212,9 @@ async def public_lead(
                 phone_e164=phone,
                 channel=LeadChannel.WEB_FORM,
                 status=LeadStatus.NEW,
-                notes=f"Interés: {INTERESTS[body.interest]}. Autorizó el tratamiento de datos en el sitio web el "
-                f"{datetime.now(BOGOTA):%Y-%m-%d %H:%M} (hora de Bogotá).",
+                notes=f"Interés: {INTERESTS[body.interest]}. "
+                + (f"Cómo supo del club: {' '.join(body.source.split())}. " if body.source.strip() else "")
+                + f"Autorizó el tratamiento de datos en el sitio web el {datetime.now(BOGOTA):%Y-%m-%d %H:%M} (hora de Bogotá).",
             )
         )
         await db.commit()

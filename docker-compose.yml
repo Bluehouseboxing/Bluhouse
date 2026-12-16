@@ -1,0 +1,49 @@
+# Entorno local completo sin instalar Postgres ni Python:
+#   docker compose up -d --build
+#   docker compose exec -e SEED_ADMIN_PASSWORD='una-clave-de-12+' api python -m app.seed   # tenant, planes y admin
+#   docker compose exec api python -m app.seed_dev                                         # datos de ejemplo
+#   docker compose exec -e DEV_PASSWORD='12345678' api python -m app.dev_set_password      # una clave para las cuentas de prueba
+# Luego: cd frontend && npm run dev (ERP en http://localhost:5173) y cd web && npm run dev (sitio en http://localhost:3000).
+#
+# La API comparte la red del contenedor de Postgres (network_mode: service:db): así DATABASE_URL apunta a
+# localhost y app.seed_dev, que se niega a correr contra cualquier host que no sea localhost, funciona también aquí.
+# Por eso el puerto 8000 se publica en el servicio db.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: bluehouse
+    ports:
+      - "5544:5432" # Postgres en el host, mismo puerto que scripts/dev-db.sh
+      - "8000:8000" # la API (vive en la red de este contenedor)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d bluehouse"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    network_mode: "service:db"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Solo desarrollo local. En producción cada valor va en Railway.
+      SECRET_KEY: solo-desarrollo-local-cambiar-en-produccion-0123456789
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/bluehouse
+      WHATSAPP_INTERNAL_WEBHOOK_SECRET: solo-desarrollo-local
+      COOKIE_SECURE: "false"
+      REQUIRE_ADMIN_MFA: "false"
+      CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+      LOCAL_STORAGE_DIR: /app/.local-proofs
+      ENABLE_DOCS: "true"
+    volumes:
+      - ./backend:/app # el código del host; reinicia el servicio para aplicar cambios
+
+volumes:
+  pgdata:
