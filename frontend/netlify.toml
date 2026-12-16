@@ -1,0 +1,10 @@
+# ERP en Netlify, como sitio aparte del público. En el panel: "Base directory" = frontend.
+# Variables: VITE_API_URL = /api/v1 y API_ORIGIN = https://<api>.onrender.com (sin barra final).
+# El ERP llama a /api/... en su propio dominio y Netlify lo reenvía a la API: así las cookies de sesión son del
+# mismo sitio y funcionan también en Safari/iPhone, que bloquea cookies entre sitios distintos.
+[build]
+  command = "npm run build && printf '/api/*  %s/api/:splat  200\\n/*  /index.html  200\\n' \"$API_ORIGIN\" > dist/_redirects"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

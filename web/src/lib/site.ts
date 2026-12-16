@@ -11,6 +11,11 @@ function resolveSiteUrl(): string {
   if (explicit) return explicit.replace(/\/$/, "");
   const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   if (vercelProd) return `https://${vercelProd}`;
+  // Netlify: URL es la del sitio publicado (el dominio propio cuando exista); en previews, la del deploy.
+  if (process.env.NETLIFY) {
+    const netlify = process.env.CONTEXT === "production" ? process.env.URL : process.env.DEPLOY_PRIME_URL ?? process.env.URL;
+    if (netlify) return netlify.replace(/\/$/, "");
+  }
   // Evita publicar canonical/sitemap/JSON-LD apuntando a localhost.
   if (process.env.VERCEL_ENV === "production") {
     throw new Error("Falta NEXT_PUBLIC_SITE_URL: defínela en Vercel (Project Settings → Environment Variables).");

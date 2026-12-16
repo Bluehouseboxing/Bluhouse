@@ -9,6 +9,8 @@ Monorepo del club: sitio público, aplicativo interno (ERP) y API.
 | `backend/` | API REST multi-tenant | FastAPI, SQLAlchemy async, Postgres | Railway |
 | `whatsapp-engine/` | Puente WhatsApp ↔ cola de trabajos | Node 20+, Baileys | Railway (Docker) |
 
+Alternativa de hosting sin costo (Netlify + Render + Neon): [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
+
 Marca oficial: `#0e1264` · `#0053cc` · `#019eff`, Barlow Condensed + Barlow (logos vectoriales en `web/public/brand`).
 
 ## Entorno local (datos reales, sin demo)

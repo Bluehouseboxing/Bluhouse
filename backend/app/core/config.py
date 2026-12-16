@@ -1,3 +1,6 @@
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,11 +33,32 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: str = "http://localhost:5173"
 
-    # true solo detrás de un proxy de confianza (Railway): usa X-Forwarded-For para identificar al cliente.
+    # true solo detrás de un proxy de confianza (Railway, Render): usa X-Forwarded-For para identificar al cliente.
     TRUST_PROXY_HEADERS: bool = False
+    # Cuántos proxies de confianza hay delante (Render solo = 1; ERP en Netlify que reenvía a Render = 2):
+    # se toma la entrada de X-Forwarded-For que agregó el primero de ellos, la única que el cliente no controla.
+    TRUSTED_PROXY_HOPS: int = 1
 
     # /docs y /openapi.json solo si se pide de forma explícita (nunca en producción).
     ENABLE_DOCS: bool = False
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _asyncpg_url(cls, v: str) -> str:
+        """Acepta la cadena tal como la entregan Neon o Render (`postgresql://…?sslmode=require&channel_binding=require`)
+        y la deja como la espera el driver asyncpg: esquema `postgresql+asyncpg` y `ssl=require`."""
+        for prefix in ("postgresql://", "postgres://"):
+            if v.startswith(prefix):
+                v = "postgresql+asyncpg://" + v[len(prefix):]
+        parts = urlsplit(v)
+        query = []
+        for key, value in parse_qsl(parts.query, keep_blank_values=True):
+            if key == "channel_binding":
+                continue
+            if key == "sslmode":
+                key, value = "ssl", ("require" if value in {"require", "verify-ca", "verify-full"} else value)
+            query.append((key, value))
+        return urlunsplit(parts._replace(query=urlencode(query)))
 
     @property
     def cors_origins_list(self) -> list[str]:

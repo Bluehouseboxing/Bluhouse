@@ -1,0 +1,8 @@
+# Sitio público en Netlify. Next.js no necesita configuración: Netlify lo detecta y usa su adaptador.
+# En el panel: "Base directory" = web. Variables: API_URL (https://<api>.onrender.com) y, opcional,
+# NEXT_PUBLIC_SITE_URL (sin ella el sitio usa la URL que Netlify le asigna). Pasos en docs/DESPLIEGUE.md.
+[build]
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"

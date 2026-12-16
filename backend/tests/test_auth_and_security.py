@@ -101,6 +101,31 @@ def test_rate_limit_usa_la_ultima_ip_del_proxy_de_confianza(monkeypatch):
     assert client_ip(Request(scope)) == "203.0.113.7"
 
 
+def test_rate_limit_con_dos_proxies_de_confianza_toma_la_entrada_anterior(monkeypatch):
+    from starlette.requests import Request
+
+    monkeypatch.setattr(settings, "TRUST_PROXY_HEADERS", True)
+    monkeypatch.setattr(settings, "TRUSTED_PROXY_HOPS", 2)
+    # Netlify (proxy del ERP) agrega la IP del cliente y Render agrega la de Netlify: la del cliente es la penúltima.
+    scope = {"type": "http", "headers": [(b"x-forwarded-for", b"203.0.113.7, 198.51.100.9")], "client": ("10.0.0.1", 1)}
+    assert client_ip(Request(scope)) == "203.0.113.7"
+    # Con una sola entrada (llamadas servidor a servidor) se usa la que hay.
+    scope["headers"] = [(b"x-forwarded-for", b"198.51.100.9")]
+    assert client_ip(Request(scope)) == "198.51.100.9"
+
+
+def test_database_url_de_neon_se_normaliza_para_asyncpg():
+    from app.core.config import Settings
+
+    s = Settings(
+        SECRET_KEY="x" * 32,
+        WHATSAPP_INTERNAL_WEBHOOK_SECRET="y",
+        DATABASE_URL="postgresql://u:p@ep.neon.tech/db?sslmode=require&channel_binding=require",
+    )
+    assert s.DATABASE_URL == "postgresql+asyncpg://u:p@ep.neon.tech/db?ssl=require"
+    assert Settings(SECRET_KEY="x" * 32, WHATSAPP_INTERNAL_WEBHOOK_SECRET="y", DATABASE_URL="postgresql+asyncpg://u:p@localhost/db").DATABASE_URL == "postgresql+asyncpg://u:p@localhost/db"
+
+
 async def test_docs_y_openapi_ocultos_por_defecto(client):
     assert (await client.get("/docs")).status_code == 404
     assert (await client.get("/openapi.json")).status_code == 404

@@ -1,0 +1,9 @@
+# Motor de WhatsApp para un equipo siempre encendido (VM de Oracle Always Free o un PC del club con Docker).
+# La sesión de WhatsApp vive cifrada en Postgres (tabla whatsapp_sessions), así que no necesita volumen.
+#   cp whatsapp-engine/.env.example whatsapp-engine/.env    # completar según docs/DESPLIEGUE.md
+#   docker compose -f docker-compose.whatsapp.yml up -d --build
+services:
+  whatsapp:
+    build: ./whatsapp-engine
+    env_file: whatsapp-engine/.env
+    restart: unless-stopped
