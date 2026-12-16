@@ -11,12 +11,12 @@ function ProgramIcon({ goal }: { goal: Program["goal"] }) {
 // La cartelera: una fila por programa, como en el póster de precios del club.
 export function ProgramCards({ programs = PROGRAMS }: { programs?: Program[] }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="stagger flex flex-col gap-3">
       {programs.map((p) => (
-        <li key={p.id} className="reveal flex flex-col overflow-hidden border-2 border-navy bg-white md:flex-row">
+        <li key={p.id} className="reveal flex flex-col overflow-hidden border-2 border-ink bg-white md:flex-row">
           <div
             className={`on-dark flex flex-1 items-center gap-5 px-5 py-5 text-white sm:px-7 md:pr-14 md:[clip-path:polygon(0_0,100%_0,calc(100%-30px)_100%,0_100%)] ${
-              p.highlight ? "bg-royal md:py-8" : "bg-navy"
+              p.highlight ? "bg-royal md:py-8" : "bg-ink"
             }`}
           >
             <span className={`flex h-14 w-14 shrink-0 items-center justify-center ${p.highlight ? "bg-white text-royal" : "bg-royal text-white"}`}>
@@ -30,7 +30,7 @@ export function ProgramCards({ programs = PROGRAMS }: { programs?: Program[] }) 
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-7 md:min-w-[22rem] md:flex-nowrap">
-            <p className={`font-display font-black leading-none text-navy ${p.highlight ? "text-6xl" : "text-5xl"}`}>{cop(p.price)}</p>
+            <p className={`font-display font-black leading-none text-ink ${p.highlight ? "text-6xl" : "text-5xl"}`}>{cop(p.price)}</p>
             <a
               href={waLink(`Hola, me interesa el programa ${p.name} (${cop(p.price)}). ¿Me das información?`)}
               target="_blank"
@@ -50,14 +50,14 @@ export function ProgramCards({ programs = PROGRAMS }: { programs?: Program[] }) 
 // El bono de entrenamientos como boletos de entrada.
 export function PackTable({ packs = PACKS }: { packs?: Pack[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-5 md:grid-cols-4">
+    <ul className="stagger grid grid-cols-2 gap-5 md:grid-cols-4">
       {packs.map((pk) => (
         <li key={pk.sessions} className="reveal stub px-4 py-6 text-center">
-          <p className="font-display text-8xl font-black leading-[0.8] text-navy">{pk.sessions}</p>
+          <p className="font-display text-8xl font-black leading-[0.8] text-ink">{pk.sessions}</p>
           <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-body">
             {pk.sessions === 1 ? "entrenamiento" : "entrenamientos"}
           </p>
-          <div className="mx-auto my-4 w-4/5 border-t-2 border-dashed border-navy/40" aria-hidden />
+          <div className="mx-auto my-4 w-4/5 border-t-2 border-dashed border-ink/40" aria-hidden />
           <p className="font-display text-4xl font-black text-royal">{cop(pk.price)}</p>
         </li>
       ))}

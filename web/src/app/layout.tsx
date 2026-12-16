@@ -49,10 +49,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0e1264",
+  themeColor: "#0b0b10",
   width: "device-width",
   initialScale: 1,
 };
+
+// Horario del club (primera y última sesión de cada franja), para Google: ver OPENING_HOURS en lib/site.ts.
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const OPENING_HOURS_LD = [
+  { "@type": "OpeningHoursSpecification", dayOfWeek: WEEKDAYS, opens: "06:00", closes: "09:00" },
+  { "@type": "OpeningHoursSpecification", dayOfWeek: WEEKDAYS, opens: "16:50", closes: "20:30" },
+  { "@type": "OpeningHoursSpecification", dayOfWeek: ["Saturday", "Sunday"], opens: "07:20", closes: "11:00" },
+];
 
 function buildGymJsonLd(programs: Program[]) {
   return {
@@ -76,6 +84,7 @@ function buildGymJsonLd(programs: Program[]) {
     addressCountry: SITE.address.country,
   },
   areaServed: [{ "@type": "AdministrativeArea", name: "Engativá, Bogotá" }],
+  openingHoursSpecification: OPENING_HOURS_LD,
   sameAs: [INSTAGRAM_URL],
   founder: [
     { "@type": "Person", name: "Julián García" },
@@ -97,7 +106,13 @@ function buildGymJsonLd(programs: Program[]) {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { programs } = await getCatalog();
   return (
-    <html lang="es-CO" className={`${display.variable} ${body.variable}`}>
+    <html
+      lang="es-CO"
+      className={`${display.variable} ${body.variable}`}
+      // Extensiones del navegador agregan atributos a <html> antes de que cargue React (p. ej. vq-enabled);
+      // solo silencia la diferencia en este elemento, no en sus hijos.
+      suppressHydrationWarning
+    >
       <body>
         <a
           href="#contenido"

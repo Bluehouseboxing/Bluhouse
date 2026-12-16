@@ -16,7 +16,7 @@ export default function SectionHeading({ eyebrow, title, intro, align = "left", 
     <div className={`reveal mb-10 ${align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-3xl"}`}>
       <p className={`eyebrow ${royal ? "!text-white" : dark ? "is-dark" : ""}`}>{eyebrow}</p>
       <Tag
-        className={`font-display mt-2 text-5xl font-black uppercase leading-[0.92] sm:text-7xl ${dark ? "text-white" : "text-navy"}`}
+        className={`font-display mt-2 text-5xl font-black uppercase leading-[0.92] sm:text-7xl ${dark ? "text-white" : "text-ink"}`}
       >
         {title}
       </Tag>

@@ -15,8 +15,7 @@ export default function CtaBand({
 }: Props) {
   return (
     <section className="on-royal cut-t relative bg-royal text-white [--cut:3.5rem]">
-      <div aria-hidden className="absolute inset-y-0 left-0 hidden w-1/4 bg-navy [clip-path:polygon(0_0,100%_0,60%_100%,0_100%)] md:block" />
-      <div className="vendas absolute inset-x-0 bottom-0" aria-hidden />
+      <div aria-hidden className="absolute inset-y-0 left-0 hidden w-1/4 bg-ink [clip-path:polygon(0_0,100%_0,60%_100%,0_100%)] md:block" />
       <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 pb-16 pt-28 sm:px-6 md:flex-row md:items-center">
         <div>
           <h2 className="font-display text-[3.1rem] font-black uppercase leading-[0.9] [overflow-wrap:anywhere] min-[400px]:text-6xl sm:text-8xl">{title}</h2>

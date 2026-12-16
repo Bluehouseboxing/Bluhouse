@@ -5,7 +5,7 @@ import PageHeader from "@/components/PageHeader";
 import VideoLoop from "@/components/VideoLoop";
 import CtaBand from "@/components/CtaBand";
 import JsonLd from "@/components/JsonLd";
-import { SITE, cop, waLink } from "@/lib/site";
+import { AFORO, KIDS_CLUB, SITE, cop, waLink } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
 
 export const metadata: Metadata = pageMeta({
@@ -29,7 +29,7 @@ export default async function KidsPage() {
       <PageHeader
         eyebrow="Kids · 6 a 12 años"
         title="Boxeo para niños y niñas"
-        intro={`El programa Kids de Blue House Boxing, en Engativá, Bogotá. Desde ${cop(kids.price)}.`}
+        intro={`${KIDS_CLUB.summary} Desde ${cop(kids.price)}.`}
       >
         <a href={waLink("Hola, quiero información del programa Kids para mi hijo/a.")} target="_blank" rel="noopener noreferrer" className="btn btn-cyan">
           <MessageCircle size={18} aria-hidden /> Preguntar por Kids
@@ -38,19 +38,28 @@ export default async function KidsPage() {
 
       <section className="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-4 pb-24 pt-6 sm:px-6 lg:grid-cols-[1.3fr_0.7fr]">
         <div>
-          <h2 className="font-display mb-6 text-5xl font-black uppercase leading-none text-navy">Lo que ganan boxeando</h2>
-          <ul className="border-t-2 border-navy">
+          <h2 className="font-display mb-6 text-5xl font-black uppercase leading-none text-ink">Lo que ganan boxeando</h2>
+          <ul className="stagger border-t-2 border-ink">
             {BENEFITS.map((b) => (
-              <li key={b.t} className="reveal grid grid-cols-1 items-baseline gap-2 border-b-2 border-navy py-6 md:grid-cols-[0.8fr_1fr] md:gap-8">
-                <h3 className="font-display text-5xl font-black uppercase leading-none text-navy">{b.t}</h3>
+              <li key={b.t} className="reveal grid grid-cols-1 items-baseline gap-2 border-b-2 border-ink py-6 md:grid-cols-[0.8fr_1fr] md:gap-8">
+                <h3 className="font-display text-5xl font-black uppercase leading-none text-ink">{b.t}</h3>
                 <p className="text-lg text-body">{b.d}</p>
               </li>
             ))}
           </ul>
+          <div className="mt-8 border-2 border-ink bg-white p-6">
+            <h3 className="font-display text-3xl font-black uppercase leading-none text-ink">Horario Kids</h3>
+            <ul className="mt-3 space-y-1 text-lg text-body">
+              {KIDS_CLUB.schedule.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+            <p className="mt-3 text-sm text-body">Sesiones de {AFORO.minutos} minutos en el salón de boxeo.</p>
+          </div>
         </div>
         <div className="reveal relative mx-auto w-full max-w-xs">
           <div aria-hidden className="absolute -bottom-4 -right-4 h-full w-full bg-royal" />
-          <div className="relative overflow-hidden border-2 border-navy">
+          <div className="lift relative overflow-hidden border-2 border-ink">
             <VideoLoop
               src="/media/kids.mp4"
               poster="/media/kids-poster.webp"

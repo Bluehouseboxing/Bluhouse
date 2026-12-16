@@ -10,13 +10,14 @@ const NAV = [
   { href: "/precios", label: "Precios" },
   { href: "/bets", label: "BETS" },
   { href: "/boxeo-para-ninos", label: "Kids" },
+  { href: "/tienda", label: "Tienda" },
   { href: "/boxeo-engativa", label: "Engativá" },
   { href: "/herramientas/temporizador-de-boxeo", label: "Temporizador" },
 ];
 
 export default function Header() {
   return (
-    <header className="on-dark fixed inset-x-0 top-0 z-50 bg-navy text-white">
+    <header className="on-dark fixed inset-x-0 top-0 z-50 bg-ink text-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-3" aria-label={`${SITE.name} — inicio`}>
           <LogoMark height={38} />
@@ -25,12 +26,13 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav aria-label="Principal" className="hidden items-center gap-7 lg:flex">
+        {/* Con ocho entradas el menú solo cabe desde 1280 px; entre 1024 y 1279 se usa el menú desplegable. */}
+        <nav aria-label="Principal" className="hidden items-center gap-6 xl:flex">
           {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
-              className="font-display text-lg font-bold uppercase tracking-wider text-blue-100 transition-colors hover:text-white"
+              className="font-display relative text-lg font-bold uppercase tracking-wider text-blue-100 transition-colors after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:bg-cyan after:transition-transform after:duration-200 hover:text-white hover:after:scale-x-100 focus-visible:after:scale-x-100"
             >
               {n.label}
             </Link>
@@ -50,7 +52,6 @@ export default function Header() {
           <MobileMenu items={NAV} />
         </div>
       </div>
-      <div className="vendas" aria-hidden />
     </header>
   );
 }

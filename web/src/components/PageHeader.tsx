@@ -11,7 +11,7 @@ export default function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="on-dark cut-b relative bg-navy pt-32 text-white [--cut:3.5rem]">
+    <section className="on-dark cut-b relative bg-ink pt-32 text-white [--cut:3.5rem]">
       <div aria-hidden className="absolute inset-y-0 right-0 hidden w-1/3 bg-royal [clip-path:polygon(35%_0,100%_0,100%_100%,0_100%)] md:block" />
       <div className="relative mx-auto max-w-6xl px-4 pb-28 sm:px-6">
         <p className="eyebrow is-dark">{eyebrow}</p>

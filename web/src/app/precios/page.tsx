@@ -23,14 +23,14 @@ export default async function PreciosPage() {
         intro="Programas de boxeo y preparación física, y entrenamientos sueltos para ir a tu ritmo. Valores en pesos colombianos."
       />
       <section className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6">
-        <h2 className="font-display mb-6 text-5xl font-black uppercase leading-none text-navy">Programas</h2>
+        <h2 className="font-display mb-6 text-5xl font-black uppercase leading-none text-ink">Programas</h2>
         <ProgramCards programs={programs} />
 
-        <h2 className="font-display mb-6 mt-20 text-5xl font-black uppercase leading-none text-navy">Bonos de entrenamientos</h2>
+        <h2 className="font-display mb-6 mt-20 text-5xl font-black uppercase leading-none text-ink">Bonos de entrenamientos</h2>
         <PackTable packs={packs} />
         <p className="mt-8 text-body">
           ¿No sabes cuál elegir? Haz el{" "}
-          <Link className="font-bold text-navy underline decoration-royal underline-offset-4" href="/#encuentra-tu-programa">
+          <Link className="font-bold text-ink underline decoration-royal underline-offset-4" href="/#encuentra-tu-programa">
             test de 3 preguntas
           </Link>{" "}
           o escríbenos por WhatsApp.

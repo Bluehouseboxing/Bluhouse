@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
         name: body.name,
         phone: body.phone,
         interest: typeof body.interest === "string" ? body.interest : "UNSURE",
+        source: typeof body.source === "string" ? body.source.slice(0, 60) : "",
         consent: true,
         website: typeof body.website === "string" ? body.website : "",
       }),

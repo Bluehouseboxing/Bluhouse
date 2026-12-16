@@ -3,7 +3,7 @@ import LeadForm from "./LeadForm";
 /** Banda azul con el formulario "Agenda tu clase de prueba" (crea un lead en el CRM del club). */
 export default function TrialBand({ id = "prueba" }: { id?: string }) {
   return (
-    <section id={id} className="on-dark bg-navy text-white" aria-labelledby={`${id}-title`}>
+    <section id={id} className="on-dark bg-ink text-white" aria-labelledby={`${id}-title`}>
       <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 py-20 sm:px-6 md:grid-cols-2">
         <div>
           <p className="eyebrow is-dark">Primera vez</p>

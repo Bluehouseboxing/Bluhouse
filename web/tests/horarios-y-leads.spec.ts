@@ -41,6 +41,7 @@ test.describe("Formulario de clase de prueba", () => {
     await form.getByLabel("Tu nombre").fill("Mariana Ortega");
     await form.getByLabel(/Tu celular/).fill("300 123 4567");
     await form.getByLabel("¿Qué te interesa?").selectOption("BETS");
+    await form.getByLabel("¿Cómo supiste de nosotros?").selectOption("Instagram");
 
     // sin marcar la autorización, el navegador bloquea el envío
     await form.getByRole("button", { name: /Quiero mi clase de prueba/ }).click();
@@ -51,7 +52,7 @@ test.describe("Formulario de clase de prueba", () => {
     await expect(page.getByRole("status")).toContainText("recibimos tus datos");
 
     const leads = await (await page.request.get(`${MOCK}/__leads`)).json();
-    expect(leads.at(-1)).toMatchObject({ name: "Mariana Ortega", interest: "BETS", consent: true });
+    expect(leads.at(-1)).toMatchObject({ name: "Mariana Ortega", interest: "BETS", source: "Instagram", consent: true });
   });
 
   test("el campo señuelo no es visible ni alcanzable con el teclado", async ({ page }) => {
@@ -67,6 +68,7 @@ test.describe("Formulario de clase de prueba", () => {
     const form = page.getByRole("form", { name: "Agenda tu clase de prueba" });
     await form.getByLabel("Tu nombre").fill("Camilo Beltrán");
     await form.getByLabel(/Tu celular/).fill("3001234567");
+    await form.getByLabel("¿Cómo supiste de nosotros?").selectOption("Google");
     await form.getByLabel(/Autorizo a Blue House Boxing/).check();
     await form.getByRole("button", { name: /Quiero mi clase de prueba/ }).click();
     await expect(form.getByRole("alert")).toContainText("Escríbenos por WhatsApp");

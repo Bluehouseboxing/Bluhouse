@@ -96,3 +96,12 @@ Lo ya corregido está cubierto por pruebas automáticas. Esto es lo que **falta*
   (`BottomNav`), login con la frase de marca. Se quitaron los emojis de los títulos.
 - Falta: reemplazar los emojis de los filtros de programa del calendario por puntos de color, ilustraciones para CRM y
   notificaciones, modo impresión de reportes con la marca, y revisar contraste AA de los chips de color (`IconChip`).
+
+## Contenido del club traído del repo `bluehouse` (7 dic 2026)
+- **Edad del programa Kids:** la lista de precios (20/11) dice 6 a 12 años; el texto que envió el club (4/12) dice 6 a 10.
+  El sitio mantiene 6 a 12 hasta que el club confirme.
+- Pedir los videos originales: los clips nuevos (`golden-gloves`, `competencia`, `bets-force`, `bets-titan`, `bets-fusion`)
+  salen de archivos recomprimidos por WhatsApp (576x1024).
+- El formulario ahora pregunta "¿Cómo supiste de nosotros?" y la API lo guarda en las notas del lead (`source`); falta
+  mostrarlo como columna/filtro en el CRM del ERP.
+- Precios de la tienda: solo el uniforme ($250.000) está confirmado; el resto se pregunta por WhatsApp.

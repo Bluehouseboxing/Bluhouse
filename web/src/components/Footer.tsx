@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { MapPin, MessageCircle } from "lucide-react";
+import { Clock, MapPin, MessageCircle } from "lucide-react";
 import { LogoFull } from "./Logo";
 import MotionToggle from "./MotionToggle";
-import { ADDRESS_LINE, INSTAGRAM_URL, MAPS_URL, SITE, waLink } from "@/lib/site";
+import { ADDRESS_LINE, INSTAGRAM_URL, MAPS_URL, OPENING_HOURS, SITE, waLink } from "@/lib/site";
 
 // lucide-react v1 ya no incluye íconos de marca: Instagram va como SVG propio.
 function Instagram({ size = 16, className = "" }: { size?: number; className?: string }) {
@@ -18,7 +18,6 @@ function Instagram({ size = 16, className = "" }: { size?: number; className?: s
 export default function Footer() {
   return (
     <footer className="on-dark bg-ink text-white">
-      <div className="vendas" aria-hidden />
       <div className="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_1fr_1fr]">
         <div>
           <LogoFull height={150} />
@@ -35,6 +34,7 @@ export default function Footer() {
             <li><Link className="hover:text-cyan" href="/precios">Lista de precios</Link></li>
             <li><Link className="hover:text-cyan" href="/bets">BETS · Preparación física</Link></li>
             <li><Link className="hover:text-cyan" href="/boxeo-para-ninos">Boxeo para niños</Link></li>
+            <li><Link className="hover:text-cyan" href="/tienda">Tienda</Link></li>
             <li><Link className="hover:text-cyan" href="/boxeo-engativa">Boxeo en Engativá</Link></li>
             <li><Link className="hover:text-cyan" href="/herramientas/temporizador-de-boxeo">Temporizador de boxeo</Link></li>
             <li><Link className="hover:text-cyan" href="/privacidad">Política de privacidad</Link></li>
@@ -49,6 +49,12 @@ export default function Footer() {
               <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="hover:text-cyan">
                 {ADDRESS_LINE}
               </a>
+            </li>
+            <li className="flex gap-2">
+              <Clock size={16} className="mt-0.5 shrink-0 text-cyan" aria-hidden />
+              <ul className="space-y-0.5">
+                {OPENING_HOURS.map((h) => <li key={h}>{h}</li>)}
+              </ul>
             </li>
             <li className="flex gap-2">
               <MessageCircle size={16} className="mt-0.5 shrink-0 text-cyan" aria-hidden />

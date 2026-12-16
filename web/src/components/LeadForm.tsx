@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, MessageCircle } from "lucide-react";
-import { waLink } from "@/lib/site";
+import { LEAD_SOURCES, waLink } from "@/lib/site";
 
 type State = "idle" | "sending" | "done" | "error";
 
@@ -37,6 +37,7 @@ export default function LeadForm() {
           name: data.get("name"),
           phone: data.get("phone"),
           interest: data.get("interest"),
+          source: data.get("source"),
           consent: data.get("consent") === "on",
           website: data.get("website") ?? "",
         }),
@@ -78,6 +79,14 @@ export default function LeadForm() {
         <label htmlFor={`${id}-interest`} className="font-display text-xl font-bold uppercase tracking-wider">¿Qué te interesa?</label>
         <select id={`${id}-interest`} name="interest" defaultValue="UNSURE" className={field}>
           {INTERESTS.map((i) => <option key={i.v} value={i.v}>{i.l}</option>)}
+        </select>
+      </div>
+      {/* El mismo campo del papel que llenan en el club: saber cómo llegó cada persona ayuda al CRM a decidir dónde invertir. */}
+      <div>
+        <label htmlFor={`${id}-source`} className="font-display text-xl font-bold uppercase tracking-wider">¿Cómo supiste de nosotros?</label>
+        <select id={`${id}-source`} name="source" required defaultValue="" className={field}>
+          <option value="" disabled>Elige una opción</option>
+          {LEAD_SOURCES.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
       </div>
 

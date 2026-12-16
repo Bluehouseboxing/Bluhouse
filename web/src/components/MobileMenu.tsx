@@ -41,13 +41,13 @@ export default function MobileMenu({ items }: { items: Item[] }) {
   }, []);
 
   return (
-    <details ref={ref} className="group relative lg:hidden">
+    <details ref={ref} className="group relative xl:hidden">
       <summary className="flex h-11 w-11 items-center justify-center border-2 border-white/40 text-white">
         <Menu size={20} className="group-open:hidden" aria-hidden />
         <X size={20} className="hidden group-open:block" aria-hidden />
         <span className="sr-only">Menú</span>
       </summary>
-      <nav aria-label="Menú móvil" className="absolute right-0 top-12 w-64 border-2 border-white bg-navy p-2 shadow-[6px_6px_0_0_var(--color-cyan)]">
+      <nav aria-label="Menú móvil" className="absolute right-0 top-12 w-64 border-2 border-white bg-ink p-2 shadow-[6px_6px_0_0_var(--color-cyan)]">
         {items.map((n) => (
           <Link
             key={n.href}

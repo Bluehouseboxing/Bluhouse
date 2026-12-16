@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMeta({
 const UPDATED = "26 de noviembre de 2026";
 
 export default function PrivacidadPage() {
-  const h2 = "font-display mt-12 text-4xl font-black uppercase leading-none text-navy";
+  const h2 = "font-display mt-12 text-4xl font-black uppercase leading-none text-ink";
   return (
     <>
       <PageHeader eyebrow="Privacidad" title="Tus datos, claros y a salvo" intro={`Última actualización: ${UPDATED}.`} />
@@ -22,7 +22,7 @@ export default function PrivacidadPage() {
         <h2 className={h2}>Quién es el responsable</h2>
         <p className="mt-4">
           {SITE.name}, ubicado en {ADDRESS_LINE}. Puedes contactarnos por WhatsApp al{" "}
-          <a className="font-bold text-navy underline underline-offset-4" href={waLink("Hola, tengo una consulta sobre mis datos personales.")} target="_blank" rel="noopener noreferrer">{SITE.phoneDisplay}</a>.
+          <a className="font-bold text-ink underline underline-offset-4" href={waLink("Hola, tengo una consulta sobre mis datos personales.")} target="_blank" rel="noopener noreferrer">{SITE.phoneDisplay}</a>.
         </p>
 
         <h2 className={h2}>Qué datos recogemos</h2>

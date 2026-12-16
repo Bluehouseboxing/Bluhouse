@@ -3,19 +3,20 @@
 /*
   Dirección visual: CARTELERA DE PELEA.
   Sale del póster de precios del club (franjas inclinadas, azul sobre blanco), del piso de caucho negro con
-  líneas blancas de la sede y de las vendas de colores de los alumnos. Campos planos de color, cortes
+  líneas blancas de la sede. Campos planos de color, cortes
   diagonales, esquinas rectas. Sin vidrio, sin brillos, sin tarjetas redondeadas.
-  Paleta oficial (LOGO_BLUE_HOUSE.pdf): #0e1264 · #0053cc · #019eff.
+  Paleta oficial (LOGO_BLUE_HOUSE.pdf): #0e1264 · #0053cc · #019eff. El negro (--color-ink) lleva la estructura
+  (cabecera, hero, bandas oscuras, bordes, titulares) y el azul queda como acento: el club pidio "menos azul".
 */
 @theme inline {
-  --color-ink: #070a1f;
-  --color-mat: #0c0e1c;
+  --color-ink: #0b0b10;
+  --color-mat: #141418;
   --color-navy: #0e1264;
   --color-royal: #0053cc;
   --color-cyan: #019eff;
-  --color-paper: #f3f5fb;
-  --color-line: #cfd6ea;
-  --color-body: #2a3157;
+  --color-paper: #f4f4f6;
+  --color-line: #d6d7de;
+  --color-body: #2b2d3a;
   --font-display: var(--font-bs), "Arial Narrow", Impact, sans-serif;
   --font-sans: var(--font-ar), system-ui, sans-serif;
 }
@@ -91,18 +92,6 @@ body {
     clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%);
   }
 
-  /* Vendas: las cuatro tiras de color que usan los alumnos en las manos */
-  .vendas {
-    height: 6px;
-    background: linear-gradient(
-      90deg,
-      #0053cc 0 25%,
-      #2c8a4b 25% 50%,
-      #ff6fb0 50% 75%,
-      #6c3df0 75% 100%
-    );
-  }
-
   /* Botones: paralelogramo plano. El fondo inclinado va en ::before para que el foco quede visible. */
   .btn {
     --btn-bg: var(--color-royal);
@@ -146,7 +135,7 @@ body {
   }
   .btn-white {
     --btn-bg: #fff;
-    color: var(--color-navy);
+    color: var(--color-ink);
   }
   .btn-ghost {
     --btn-bg: transparent;
@@ -179,7 +168,7 @@ body {
   .stub {
     position: relative;
     background: #fff;
-    border: 2px solid var(--color-navy);
+    border: 2px solid var(--color-ink);
   }
   .stub::before,
   .stub::after {
@@ -191,7 +180,7 @@ body {
     margin-top: -11px;
     border-radius: 50%;
     background: var(--color-paper);
-    border: 2px solid var(--color-navy);
+    border: 2px solid var(--color-ink);
   }
   .stub::before {
     left: -12px;
@@ -230,7 +219,8 @@ body {
     .reveal {
       animation: reveal-up linear both;
       animation-timeline: view();
-      animation-range: entry 5% entry 35%;
+      /* Dentro de .stagger cada hijo entra un poco después que el anterior (--i). */
+      animation-range: entry calc(5% + var(--i, 0) * 6%) entry calc(35% + var(--i, 0) * 6%);
     }
   }
 }
@@ -255,4 +245,125 @@ details > summary {
 }
 details > summary::-webkit-details-marker {
   display: none;
+}
+
+/* ---------- Movimiento (CSS puro). Todo se apaga con "reducir movimiento" y con el botón "Pausar animaciones". ---------- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slow-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Escalonado: el hijo n entra después del n-1 (lo usan .reveal, .rise y .count). */
+.stagger > :nth-child(2) { --i: 1; }
+.stagger > :nth-child(3) { --i: 2; }
+.stagger > :nth-child(4) { --i: 3; }
+.stagger > :nth-child(5) { --i: 4; }
+.stagger > :nth-child(6) { --i: 5; }
+.stagger > :nth-child(7) { --i: 6; }
+.stagger > :nth-child(8) { --i: 7; }
+
+/* Cifras que cuentan al entrar en pantalla. Sin animación muestran el valor final (--to).
+   ponytail: @property + counter() es CSS puro; en navegadores sin @property (Firefox < 128) la cifra aparece fija. */
+@property --n {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+@keyframes count {
+  from {
+    --n: var(--from, 0);
+  }
+  to {
+    --n: var(--to);
+  }
+}
+.count {
+  --n: var(--to);
+  counter-reset: n var(--n);
+}
+.count::before {
+  content: counter(n);
+}
+
+/* Cinta de marca que corre: dos copias del mismo texto, la pista se mueve media vuelta. */
+.marquee {
+  overflow: hidden;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+/* Textura de cinta (como las líneas del piso de la sede) para las bandas oscuras. */
+.tape {
+  background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.04) 0 2px, transparent 2px 14px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise > * {
+    animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  .zoom-slow {
+    animation: slow-zoom 24s ease-in-out infinite alternate;
+  }
+  .marquee-track {
+    animation: marquee 36s linear infinite;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  details[open] > :not(summary) {
+    animation: fade-in 0.25s ease both;
+  }
+  @media (hover: hover) {
+    .lift {
+      transition: transform 0.25s ease;
+    }
+    .lift:hover {
+      transform: translate(-3px, -3px);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .count {
+      animation: count 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 60%;
+    }
+  }
+}
+html[data-motion="off"] .rise > *,
+html[data-motion="off"] .zoom-slow,
+html[data-motion="off"] .marquee-track,
+html[data-motion="off"] .count {
+  animation: none !important;
 }
