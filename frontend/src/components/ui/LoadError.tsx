@@ -22,7 +22,7 @@ export default function LoadError({ what, error, onRetry }: LoadErrorProps) {
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm"
+      className="flex flex-col items-center gap-3 rounded-2xl border border-[var(--line)] bg-white px-6 py-12 text-center shadow-[var(--shadow-card)]"
     >
       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600">
         <WifiOff size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -35,7 +35,7 @@ export default function LoadError({ what, error, onRetry }: LoadErrorProps) {
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[var(--brand-navy)] px-4 text-sm font-semibold text-white transition-colors hover:opacity-90"
+          className="btn-brand"
         >
           <RefreshCw size={16} strokeWidth={2} aria-hidden="true" />
           Reintentar

@@ -42,7 +42,7 @@ export default function StudentHome({ firstName }: { firstName: string }) {
       <h1 className="mb-6 page-title">Hola, {firstName}</h1>
 
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2" accentColor={student ? `var(--risk-${student.risk.toLowerCase()})` : 'var(--brand-primary)'}>
+        <Card className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-medium text-slate-900">Tu membresia</p>
             {student && <RiskBadge level={student.risk} />}

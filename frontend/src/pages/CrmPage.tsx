@@ -190,7 +190,7 @@ export default function CrmPage() {
       </Modal>
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid grid-cols-1 gap-4 overflow-x-auto pb-2 sm:grid-cols-2 lg:grid-cols-[repeat(6,minmax(13rem,1fr))]">
           {COLUMNS.map((column) => (
             <div key={column.status} className="rounded-xl p-2">
               <Skeleton className="mb-2 h-3 w-20" />
@@ -204,7 +204,7 @@ export default function CrmPage() {
       ) : error && !leadsData ? (
         <LoadError what="los leads" error={error} onRetry={reload} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 overflow-x-auto sm:grid-cols-2 lg:grid-cols-6">
+        <div className="grid grid-cols-1 gap-4 overflow-x-auto pb-2 sm:grid-cols-2 lg:grid-cols-[repeat(6,minmax(13rem,1fr))]">
           {COLUMNS.map((column) => {
             const columnLeads = leads.filter((lead) => lead.status === column.status)
             const isDragOver = dragOverStatus === column.status

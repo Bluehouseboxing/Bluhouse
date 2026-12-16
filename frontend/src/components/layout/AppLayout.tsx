@@ -7,6 +7,7 @@ import { useAuth } from '../../hooks/useAuth'
 import Sidebar from './Sidebar'
 import BottomNav from './BottomNav'
 import NotificationBell from '../ui/NotificationBell'
+import BhbLogo from '../ui/BhbLogo'
 import gymConfig from '../../config/gym.config'
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -27,26 +28,29 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <Sidebar mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
 
       <div className="flex h-screen flex-1 flex-col overflow-hidden">
-        <header className="flex flex-shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 print:hidden">
-          <div className="flex items-center gap-3 lg:hidden">
-            <button
-              type="button"
-              onClick={() => setMobileNavOpen(true)}
-              aria-label="Abrir menu"
-              className="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100"
-            >
-              <Menu strokeWidth={1.75} size={20} />
-            </button>
-            <span className="text-sm font-semibold text-slate-900">{gymConfig.gymName}</span>
-          </div>
+        <header className="flex-shrink-0 print:hidden">
+          <div className="sidebar-grad flex items-center justify-between gap-3 px-4 py-2.5 text-white lg:bg-none lg:bg-[var(--bg-light-workspace)] lg:py-2">
+            <div className="flex items-center gap-3 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(true)}
+                aria-label="Abrir menu"
+                className="rounded-lg p-2 text-white transition-colors hover:bg-white/10"
+              >
+                <Menu strokeWidth={1.75} size={22} />
+              </button>
+              <BhbLogo variant="white" size={28} />
+              <span className="font-display text-lg font-bold uppercase tracking-wide text-white">{gymConfig.gymName}</span>
+            </div>
 
-          <div className="ml-auto">
-            <NotificationBell />
+            <div className="ml-auto [&_button]:text-white lg:[&_button]:text-slate-600">
+              <NotificationBell />
+            </div>
           </div>
         </header>
 
         {user?.mfa_setup_required && location.pathname !== '/perfil' && (
-          <div role="status" className="flex flex-shrink-0 flex-wrap items-center gap-x-3 gap-y-1 bg-amber-50 px-4 py-2 text-sm text-amber-900 print:hidden">
+          <div role="status" className="flex flex-shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-l-4 border-amber-500 bg-amber-50 px-4 py-2 text-sm text-amber-900 print:hidden">
             <ShieldAlert size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>Activa la verificacion en dos pasos para aprobar pagos y cerrar el mes.</span>
             <Link to="/perfil" className="font-semibold underline">Activarla ahora</Link>

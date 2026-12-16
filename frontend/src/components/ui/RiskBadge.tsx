@@ -10,7 +10,7 @@ export default function RiskBadge({ level }: { level: RiskLevel }) {
   const { label, color, bg } = RISK_COPY[level]
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
+      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
       style={{ color, backgroundColor: bg }}
     >
       <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />

@@ -46,7 +46,6 @@ export default function BottomNav({ onOpenMenu }: { onOpenMenu: () => void }) {
       className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--line)] bg-white print:hidden lg:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <div className="vendas" aria-hidden="true" />
       <div className="flex">
         {tabs.map(({ to, label, icon: Icon }) => (
           <NavLink

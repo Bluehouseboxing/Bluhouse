@@ -93,7 +93,7 @@ export default function EventsPage() {
       {events && events.length > 0 && (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {events.map((event) => (
-            <Card key={event.id} accentColor="var(--brand-primary)" className="transition-shadow hover:shadow-md">
+            <Card key={event.id}>
               <div className="mb-3 flex items-center gap-2.5">
                 <IconChip icon={Swords} color="purple" size="sm" />
                 <p className="text-sm font-semibold text-slate-900">{event.name}</p>

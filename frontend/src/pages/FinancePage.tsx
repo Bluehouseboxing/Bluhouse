@@ -116,11 +116,11 @@ export default function FinancePage() {
     )
   }
 
-  const kpis: { label: string; value: string; icon: typeof Wallet; accent: string; chipColor: IconChipColor }[] = [
-    { label: 'Ingresos del mes', value: money.format(summary.monthly_revenue), icon: Wallet, accent: 'var(--risk-green)', chipColor: 'green' },
-    { label: 'Gastos del mes', value: money.format(summary.monthly_expenses), icon: Receipt, accent: 'var(--risk-red)', chipColor: 'red' },
-    { label: 'Nomina', value: money.format(summary.payroll_total), icon: Users2, accent: 'var(--risk-yellow)', chipColor: 'amber' },
-    { label: 'Utilidad neta', value: money.format(summary.net_profit), icon: TrendingUp, accent: 'var(--brand-primary)', chipColor: 'blue' },
+  const kpis: { label: string; value: string; icon: typeof Wallet; chipColor: IconChipColor }[] = [
+    { label: 'Ingresos del mes', value: money.format(summary.monthly_revenue), icon: Wallet, chipColor: 'green' },
+    { label: 'Gastos del mes', value: money.format(summary.monthly_expenses), icon: Receipt, chipColor: 'red' },
+    { label: 'Nomina', value: money.format(summary.payroll_total), icon: Users2, chipColor: 'amber' },
+    { label: 'Utilidad neta', value: money.format(summary.net_profit), icon: TrendingUp, chipColor: 'blue' },
   ]
 
   return (
@@ -131,7 +131,7 @@ export default function FinancePage() {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={handleExportCsv}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            className="btn-outline"
           >
             <FileDown strokeWidth={1.75} size={14} />
             Exportar CSV
@@ -139,7 +139,7 @@ export default function FinancePage() {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={printReport}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            className="btn-outline"
           >
             <Printer strokeWidth={1.75} size={14} />
             Imprimir / PDF
@@ -150,8 +150,8 @@ export default function FinancePage() {
       <PrintableReport title="Cierre financiero - Blue House Boxing" subtitle="Ingresos, comprobantes y reparto de socios del mes">
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {kpis.map(({ label, value, icon: Icon, accent, chipColor }) => (
-          <Card key={label} accentColor={accent} className="transition-shadow hover:shadow-md">
+        {kpis.map(({ label, value, icon: Icon, chipColor }) => (
+          <Card key={label}>
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-medium uppercase text-slate-500">{label}</span>
               <IconChip icon={Icon} color={chipColor} size="sm" />

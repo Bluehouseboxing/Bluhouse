@@ -40,7 +40,7 @@ export default function PartnerHome({ fullName }: { fullName: string }) {
 
       {data && (
         <>
-          <Card accentColor="var(--brand-navy)" className="mb-6 !bg-[var(--brand-navy)]">
+          <Card className="mb-6 !border-transparent !bg-[image:var(--grad-navy)] shadow-[0_24px_48px_-24px_rgba(14,18,100,0.6)]">
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-medium uppercase tracking-wide text-slate-300">Tu utilidad este mes</span>
               <PieChart strokeWidth={1.75} size={18} className="text-slate-300" aria-hidden="true" />

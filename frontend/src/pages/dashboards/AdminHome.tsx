@@ -1,8 +1,10 @@
 import { useCallback, useMemo } from 'react'
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Banknote, CalendarClock, CalendarDays, CheckCircle2, Clock3, Target, TriangleAlert, UserPlus } from 'lucide-react'
+import { ArrowRight, Banknote, CalendarClock, CalendarDays, CheckCircle2, Clock3, Target, TriangleAlert, UserPlus, Users } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import Card from '../../components/ui/Card'
+import CountUp from '../../components/ui/CountUp'
 import EmptyState from '../../components/ui/EmptyState'
 import { GloveArt, LadderArt } from '../../components/ui/illustrations'
 import LoadError from '../../components/ui/LoadError'
@@ -27,11 +29,11 @@ function greeting(): string {
 // Atencion: lo que el dueño tiene que hacer YA (viene de GET /notifications)
 // ---------------------------------------------------------------------------
 const ATTENTION: Record<string, { icon: LucideIcon; to: string; cta: string; tone: string }> = {
-  PAYMENT: { icon: Banknote, to: '/finanzas', cta: 'Revisar pagos', tone: 'bg-emerald-50 text-emerald-700' },
-  LEAD: { icon: UserPlus, to: '/crm', cta: 'Abrir CRM', tone: 'bg-blue-50 text-blue-700' },
-  RISK: { icon: TriangleAlert, to: '/alumnos', cta: 'Ver alumnos', tone: 'bg-red-50 text-red-700' },
-  MEMBERSHIP: { icon: Clock3, to: '/alumnos', cta: 'Ver alumnos', tone: 'bg-amber-50 text-amber-700' },
-  SCHEDULE: { icon: CalendarDays, to: '/clases', cta: 'Ir al calendario', tone: 'bg-purple-50 text-purple-700' },
+  PAYMENT: { icon: Banknote, to: '/finanzas', cta: 'Revisar pagos', tone: 'bg-gradient-to-br from-[#0a7a4b] to-[#22c55e] text-white' },
+  LEAD: { icon: UserPlus, to: '/crm', cta: 'Abrir CRM', tone: 'bg-gradient-to-br from-[#0053cc] to-[#019eff] text-white' },
+  RISK: { icon: TriangleAlert, to: '/alumnos', cta: 'Ver alumnos', tone: 'bg-gradient-to-br from-[#b3261e] to-[#f05252] text-white' },
+  MEMBERSHIP: { icon: Clock3, to: '/alumnos', cta: 'Ver alumnos', tone: 'bg-gradient-to-br from-[#b45309] to-[#f59e0b] text-white' },
+  SCHEDULE: { icon: CalendarDays, to: '/clases', cta: 'Ir al calendario', tone: 'bg-gradient-to-br from-[#5b21b6] to-[#8b5cf6] text-white' },
 }
 
 function AttentionQueue() {
@@ -61,15 +63,15 @@ function AttentionQueue() {
               <li key={n.id}>
                 <Link
                   to={meta.to}
-                  className="group flex h-full gap-3 rounded-xl border border-[var(--line)] bg-white p-4 transition-colors hover:border-[var(--brand-primary)]"
+                  className="group flex h-full gap-3 rounded-xl border border-[var(--line)] bg-white p-4 shadow-[var(--shadow-card)] transition-all hover:-translate-y-0.5 hover:border-[rgba(0,83,204,0.35)] hover:shadow-[var(--shadow-card-hover)]"
                 >
-                  <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg ${meta.tone}`}>
-                    <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl shadow-md ${meta.tone}`}>
+                    <Icon size={20} strokeWidth={2} aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-[var(--ink)]">{n.title}</span>
                     <span className="mt-0.5 block text-xs text-[var(--muted)]">{n.description}</span>
-                    <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand-primary)]">
+                    <span className="mt-2 inline-flex items-center gap-1 rounded-md bg-[rgba(0,83,204,0.08)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-primary)] transition-colors group-hover:bg-[var(--brand-primary)] group-hover:text-white">
                       {meta.cta}
                       <ArrowRight size={13} strokeWidth={2} className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                     </span>
@@ -111,8 +113,8 @@ function RevenueBars({ values }: { values: number[] }) {
             <li key={i} className="flex h-full flex-col items-center justify-end gap-1.5" aria-label={`${labels[i]}: ${money.format(v)}`}>
               <span className={`num text-xs font-semibold ${v === 0 ? 'text-[var(--line)]' : 'text-[var(--ink)]'}`}>{v === 0 ? '' : compact.format(v)}</span>
               <span
-                className="w-full rounded-t-sm"
-                style={{ height: `${h}%`, background: isToday ? 'var(--brand-primary)' : v === 0 ? 'var(--line)' : 'color-mix(in srgb, var(--brand-primary) 38%, white)' }}
+                className="bar-grow w-full rounded-t-md"
+                style={{ height: `${h}%`, background: isToday ? 'linear-gradient(180deg, #019eff, #0053cc)' : v === 0 ? 'var(--line)' : 'linear-gradient(180deg, #0053cc, #0e1264)', '--i': i } as CSSProperties}
               />
             </li>
           )
@@ -157,7 +159,7 @@ function RiskBar({ counts }: { counts: Record<'GREEN' | 'YELLOW' | 'RED', number
         ))}
       </ul>
       {counts.RED + counts.YELLOW > 0 && (
-        <Link to="/alumnos" className="mt-4 inline-flex min-h-[44px] items-center gap-1 text-sm font-semibold text-[var(--brand-primary)]">
+        <Link to="/alumnos" className="btn-outline mt-4 w-full">
           Contactar a quienes dejaron de venir <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
         </Link>
       )}
@@ -191,7 +193,7 @@ function TodayClasses({ classes }: { classes: ApiClassSession[] }) {
                 <span className={state === 'En curso' ? 'font-bold text-[var(--risk-green)]' : ''}>{state}</span>
               </span>
               <span className="block h-1.5 overflow-hidden rounded-full bg-[var(--line)]" role="img" aria-label={`Ocupacion ${pct}%`}>
-                <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 90 ? 'var(--risk-red)' : 'var(--brand-primary)' }} />
+                <span className="fill-x block h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 90 ? 'var(--risk-red)' : 'linear-gradient(90deg, #0053cc, #019eff)' }} />
               </span>
             </span>
           </li>
@@ -229,11 +231,11 @@ export default function AdminHome({ kpis }: { kpis: DemoDashboard }) {
   const dateLabel = rawDate.charAt(0).toUpperCase() + rawDate.slice(1)
 
   return (
-    <div className="space-y-8">
+    <div className="stagger-in space-y-8">
       {/* Banda de hoy: el centro de mando */}
-      <section className="ladder-bg relative overflow-hidden rounded-xl bg-[var(--bg-dark-sidebar)] text-white">
-        <div className="vendas" aria-hidden="true" />
-        <div className="grid gap-8 p-6 lg:grid-cols-[1.1fr_1.6fr] lg:p-8">
+      <section className="relative overflow-hidden rounded-2xl text-white shadow-[0_24px_48px_-24px_rgba(14,18,100,0.6)]" style={{ backgroundImage: 'var(--grad-navy)' }}>
+        <div aria-hidden="true" className="hero-blob absolute -right-20 -top-24 h-72 w-72 bg-[var(--brand-cyan)] opacity-30" />
+        <div className="relative grid gap-8 p-6 lg:p-8 xl:grid-cols-[1.1fr_1.6fr]">
           <div>
             <p className="eyebrow !text-[var(--brand-cyan)]">{greeting()}, {user?.full_name.split(' ')[0]}</p>
             <h1 className="mt-2 font-display text-4xl font-bold leading-none tracking-tight sm:text-5xl">{dateLabel}</h1>
@@ -246,18 +248,24 @@ export default function AdminHome({ kpis }: { kpis: DemoDashboard }) {
               )}
             </p>
           </div>
-          <dl className="grid grid-cols-3 gap-4 border-white/10 lg:border-l lg:pl-8">
-            <div>
-              <dt className="eyebrow !text-slate-400">Clases hoy</dt>
-              <dd className="num mt-1 text-5xl font-bold leading-none">{kpis.classesToday}</dd>
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:border-l xl:border-white/10 xl:pl-8">
+            <div className="rounded-xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm">
+              <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300">
+                <CalendarDays size={14} className="text-[var(--brand-cyan)]" aria-hidden="true" /> Clases hoy
+              </dt>
+              <dd className="num mt-2 text-5xl font-bold leading-none"><CountUp value={kpis.classesToday} /></dd>
             </div>
-            <div>
-              <dt className="eyebrow !text-slate-400">Cupos reservados</dt>
-              <dd className="num mt-1 text-5xl font-bold leading-none">{booked}</dd>
+            <div className="rounded-xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm">
+              <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300">
+                <Users size={14} className="text-[var(--brand-cyan)]" aria-hidden="true" /> Cupos reservados
+              </dt>
+              <dd className="num mt-2 text-5xl font-bold leading-none"><CountUp value={booked} /></dd>
             </div>
-            <div>
-              <dt className="eyebrow !text-slate-400">Cobrado en el mes</dt>
-              <dd className="num mt-1 text-3xl font-bold leading-none sm:text-4xl">{money.format(kpis.monthlyRevenue)}</dd>
+            <div className="col-span-2 rounded-xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-sm sm:col-span-1">
+              <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-300">
+                <Banknote size={14} className="text-[var(--brand-cyan)]" aria-hidden="true" /> Cobrado en el mes
+              </dt>
+              <dd className="num mt-2 text-3xl font-bold leading-none sm:text-4xl">{money.format(kpis.monthlyRevenue)}</dd>
               <dd className="mt-1"><Delta value={kpis.variation.monthlyRevenue} /></dd>
             </div>
           </dl>
@@ -266,44 +274,45 @@ export default function AdminHome({ kpis }: { kpis: DemoDashboard }) {
 
       <AttentionQueue />
 
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3" aria-label="Resumen del club">
-        <Card className="lg:col-span-2">
-          <h2 className="eyebrow mb-3">Ingresos</h2>
-          <RevenueBars values={kpis.revenueByDay} />
-        </Card>
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start" aria-label="Resumen del club">
+        <div className="space-y-6 lg:col-span-2">
+          <Card>
+            <h2 className="eyebrow mb-3">Ingresos</h2>
+            <RevenueBars values={kpis.revenueByDay} />
+          </Card>
+          <Card>
+            <div className="mb-1 flex items-center justify-between">
+              <h2 className="eyebrow">Clases de hoy</h2>
+              <Link to="/clases" className="text-xs font-semibold text-[var(--brand-primary)]">Ver calendario</Link>
+            </div>
+            {today.isLoading && !today.data && <Skeleton className="mt-3 h-24 w-full" />}
+            {today.error && !today.data && <LoadError what="las clases de hoy" error={today.error} onRetry={today.reload} />}
+            {today.data && <TodayClasses classes={classes} />}
+          </Card>
+        </div>
+        <div className="space-y-6">
         <Card>
           <h2 className="eyebrow mb-3">Semaforo de alumnos</h2>
           <RiskBar counts={kpis.riskCounts} />
-        </Card>
-      </section>
-
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <div className="mb-1 flex items-center justify-between">
-            <h2 className="eyebrow">Clases de hoy</h2>
-            <Link to="/clases" className="text-xs font-semibold text-[var(--brand-primary)]">Ver calendario</Link>
-          </div>
-          {today.isLoading && !today.data && <Skeleton className="mt-3 h-24 w-full" />}
-          {today.error && !today.data && <LoadError what="las clases de hoy" error={today.error} onRetry={today.reload} />}
-          {today.data && <TodayClasses classes={classes} />}
         </Card>
         <Card>
           <h2 className="eyebrow mb-3">Club</h2>
           <dl className="space-y-4">
             <div className="flex items-end justify-between border-b border-[var(--line)] pb-3">
               <dt className="text-sm text-[var(--muted)]">Alumnos activos</dt>
-              <dd className="num text-3xl font-bold text-[var(--ink)]">{kpis.activeStudents}</dd>
+              <dd className="num text-3xl font-bold text-[var(--ink)]"><CountUp value={kpis.activeStudents} /></dd>
             </div>
             <div className="flex items-end justify-between border-b border-[var(--line)] pb-3">
               <dt className="text-sm text-[var(--muted)]">Alumnos al dia</dt>
-              <dd className="num text-3xl font-bold text-[var(--ink)]">{Math.round(kpis.retentionRate * 100)}%</dd>
+              <dd className="num text-3xl font-bold text-[var(--ink)]"><CountUp value={kpis.retentionRate * 100} suffix="%" /></dd>
             </div>
             <div className="flex items-end justify-between">
               <dt className="flex items-center gap-1.5 text-sm text-[var(--muted)]"><Target size={14} aria-hidden="true" /> Leads del mes</dt>
-              <dd className="num text-3xl font-bold text-[var(--ink)]">{kpis.newLeads}</dd>
+              <dd className="num text-3xl font-bold text-[var(--ink)]"><CountUp value={kpis.newLeads} /></dd>
             </div>
           </dl>
         </Card>
+        </div>
       </section>
     </div>
   )

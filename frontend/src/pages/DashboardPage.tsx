@@ -237,12 +237,11 @@ function AdminDashboard({ kpis }: { kpis: DemoDashboard }) {
     fetchCriticalStudents().then(setCriticalStudents)
   }, [])
 
-  const cards: { label: string; value: number | string; icon: typeof Users; accent: string; chipColor: IconChipColor; variation: number | null }[] = [
+  const cards: { label: string; value: number | string; icon: typeof Users; chipColor: IconChipColor; variation: number | null }[] = [
     {
       label: 'Alumnos activos',
       value: kpis.activeStudents,
       icon: Users,
-      accent: 'var(--brand-primary)',
       chipColor: 'blue',
       variation: kpis.variation.activeStudents,
     },
@@ -250,7 +249,6 @@ function AdminDashboard({ kpis }: { kpis: DemoDashboard }) {
       label: 'Clases hoy',
       value: kpis.classesToday,
       icon: CalendarCheck,
-      accent: 'var(--risk-green)',
       chipColor: 'green',
       variation: null,
     },
@@ -258,7 +256,6 @@ function AdminDashboard({ kpis }: { kpis: DemoDashboard }) {
       label: 'Ingresos del mes',
       value: currencyFormatter.format(kpis.monthlyRevenue),
       icon: Wallet,
-      accent: 'var(--risk-green)',
       chipColor: 'teal',
       variation: kpis.variation.monthlyRevenue,
     },
@@ -266,7 +263,6 @@ function AdminDashboard({ kpis }: { kpis: DemoDashboard }) {
       label: 'Leads nuevos',
       value: kpis.newLeads,
       icon: UserPlus,
-      accent: 'var(--brand-primary)',
       chipColor: 'purple',
       variation: kpis.variation.newLeads,
     },
@@ -274,7 +270,6 @@ function AdminDashboard({ kpis }: { kpis: DemoDashboard }) {
       label: 'Retencion',
       value: `${Math.round(kpis.retentionRate * 100)}%`,
       icon: TrendingUp,
-      accent: 'var(--risk-yellow)',
       chipColor: 'amber',
       variation: kpis.variation.retentionRate,
     },
@@ -294,9 +289,9 @@ function AdminDashboard({ kpis }: { kpis: DemoDashboard }) {
       </div>
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {cards.map(({ label, value, icon: Icon, accent, chipColor, variation }, index) => (
+        {cards.map(({ label, value, icon: Icon, chipColor, variation }, index) => (
           <motion.div key={label} {...fadeUp(index)}>
-            <Card accentColor={accent} className="transition-shadow hover:shadow-md">
+            <Card>
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-xs font-medium uppercase text-slate-500">{label}</span>
                 <IconChip icon={Icon} color={chipColor} size="sm" />
@@ -317,7 +312,7 @@ function AdminDashboard({ kpis }: { kpis: DemoDashboard }) {
           <RevenueChart values={kpis.revenueByDay} />
         </Card>
 
-        <Card accentColor={`var(--risk-${topRisk.toLowerCase()})`}>
+        <Card>
           <div className="mb-3 flex items-center gap-2.5">
             <IconChip icon={ShieldAlert} color={topRisk === 'RED' ? 'red' : topRisk === 'YELLOW' ? 'amber' : 'green'} size="sm" />
             <p className="text-sm font-medium text-slate-900">Semaforo de riesgo</p>
@@ -434,33 +429,29 @@ function PartnerDashboard({ user, kpis }: { user: AuthUser; kpis: DemoDashboard 
   )
   const netProfitLabels = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov']
 
-  const metrics: { label: string; value: number | string; icon: typeof Wallet; accent: string; chipColor: IconChipColor }[] = [
+  const metrics: { label: string; value: number | string; icon: typeof Wallet; chipColor: IconChipColor }[] = [
     {
       label: 'Utilidad neta del mes',
       value: currencyFormatter.format(DEMO_FINANCE.net_profit),
       icon: Wallet,
-      accent: 'var(--brand-primary)',
       chipColor: 'teal',
     },
     {
       label: 'Ocupacion promedio de clases',
       value: `${Math.round(avgOccupancy * 100)}%`,
       icon: CalendarCheck,
-      accent: 'var(--risk-green)',
       chipColor: 'green',
     },
     {
       label: 'Tasa de retencion',
       value: `${Math.round(kpis.retentionRate * 100)}%`,
       icon: TrendingUp,
-      accent: 'var(--risk-yellow)',
       chipColor: 'amber',
     },
     {
       label: 'Alumnos activos totales',
       value: kpis.activeStudents,
       icon: Users,
-      accent: 'var(--brand-primary)',
       chipColor: 'blue',
     },
   ]
@@ -483,7 +474,7 @@ function PartnerDashboard({ user, kpis }: { user: AuthUser; kpis: DemoDashboard 
       </div>
 
       <motion.div {...fadeUp(0)} className="mb-6">
-        <Card accentColor="var(--brand-navy)" className="bg-gradient-to-br from-[var(--brand-navy)] to-[#132a66]">
+        <Card className="bg-gradient-to-br from-[var(--brand-navy)] to-[#132a66]">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-medium uppercase tracking-wide text-slate-300">Tu utilidad este mes</span>
             <PieChart strokeWidth={1.75} size={18} className="text-slate-300" />
@@ -500,9 +491,9 @@ function PartnerDashboard({ user, kpis }: { user: AuthUser; kpis: DemoDashboard 
       </motion.div>
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {metrics.map(({ label, value, icon: Icon, accent, chipColor }, index) => (
+        {metrics.map(({ label, value, icon: Icon, chipColor }, index) => (
           <motion.div key={label} {...fadeUp(index + 1)}>
-            <Card accentColor={accent} className="transition-shadow hover:shadow-md">
+            <Card>
               <div className="mb-3 flex items-center justify-between">
                 <span className="text-xs font-medium uppercase text-slate-500">{label}</span>
                 <IconChip icon={Icon} color={chipColor} size="sm" />
@@ -622,7 +613,7 @@ function CoachDashboard({ user }: { user: AuthUser }) {
         </motion.div>
 
         <motion.div {...fadeUp(1)}>
-          <Card accentColor="var(--brand-primary)">
+          <Card>
             <div className="mb-3 flex items-center justify-between">
               <span className="text-xs font-medium uppercase text-slate-500">Tu nomina estimada este mes</span>
               <IconChip icon={WalletIcon} color="teal" size="sm" />
@@ -764,7 +755,7 @@ function StudentDashboard({ user }: { user: AuthUser }) {
 
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <motion.div {...fadeUp(0)} className="lg:col-span-2">
-          <Card accentColor={student ? `var(--risk-${student.risk.toLowerCase()})` : 'var(--brand-primary)'}>
+          <Card>
             <div className="mb-3 flex items-center justify-between">
               <p className="text-sm font-medium text-slate-900">Tu membresia</p>
               {student && <RiskBadge level={student.risk} />}
@@ -847,7 +838,7 @@ function StudentDashboard({ user }: { user: AuthUser }) {
         </motion.div>
 
         <motion.div {...fadeUp(3)}>
-          <Card accentColor="var(--brand-primary)">
+          <Card>
             <div className="mb-3 flex items-center gap-2.5">
               <IconChip icon={Ticket} color="amber" size="sm" />
               <p className="text-sm font-medium text-slate-900">Proximo evento Blue House</p>
@@ -869,7 +860,7 @@ function StudentDashboard({ user }: { user: AuthUser }) {
       </div>
 
       <motion.div {...fadeUp(4)}>
-        <Card accentColor="var(--risk-yellow)">
+        <Card>
           <div className="mb-3 flex items-center gap-2.5">
             <IconChip icon={Trophy} color="amber" size="sm" />
             <p className="text-sm font-medium text-slate-900">Tu posición en el ranking</p>
@@ -903,7 +894,16 @@ function StudentDashboard({ user }: { user: AuthUser }) {
 
 export default function DashboardPage() {
   const { user } = useAuth()
-  const { data: kpis, error, reload } = useResource(fetchDashboardKpis)
+  // /dashboard/summary es solo del dueño (y del socio); coach y alumno tienen su propio panel y la API les responde 403.
+  const needsKpis = DEMO_MODE || user?.role === 'SUPERADMIN'
+  const { data: kpis, error, reload } = useResource(fetchDashboardKpis, needsKpis)
+
+  if (user && !DEMO_MODE && user.role !== 'SUPERADMIN') {
+    const firstName = user.full_name.split(' ')[0]
+    if (user.role === 'STUDENT') return <StudentHome firstName={firstName} />
+    if (user.role === 'COACH') return <CoachHome userId={user.id} firstName={firstName} />
+    if (user.role === 'PARTNER') return <PartnerHome fullName={user.full_name} />
+  }
 
   if (error && !kpis) {
     return (
@@ -932,14 +932,8 @@ export default function DashboardPage() {
     )
   }
 
-  // Modo real: paneles conectados a la API (sin datos de ejemplo).
-  if (!DEMO_MODE) {
-    const firstName = user.full_name.split(' ')[0]
-    if (user.role === 'STUDENT') return <StudentHome firstName={firstName} />
-    if (user.role === 'COACH') return <CoachHome userId={user.id} firstName={firstName} />
-    if (user.role === 'PARTNER') return <PartnerHome fullName={user.full_name} />
-    if (user.role === 'SUPERADMIN') return <AdminHome kpis={kpis} />
-  }
+  // Modo real: el panel del dueño conectado a la API (sin datos de ejemplo).
+  if (!DEMO_MODE) return <AdminHome kpis={kpis} />
 
   if (user.role === 'COACH') {
     return <CoachDashboard user={user} />

@@ -2,6 +2,8 @@ import { MessageCircle, CheckCircle2, XCircle } from 'lucide-react'
 import Card from '../components/ui/Card'
 import IconChip from '../components/ui/IconChip'
 import Avatar from '../components/ui/Avatar'
+import EmptyState from '../components/ui/EmptyState'
+import { BellArt } from '../components/ui/illustrations'
 import { api } from '../lib/api'
 import { withDemoFallback } from '../lib/demoMode'
 import LoadError from '../components/ui/LoadError'
@@ -70,6 +72,9 @@ export default function WhatsappConnectionPage() {
               <IconChip icon={MessageCircle} color="teal" size="sm" />
               <p className="text-sm font-medium text-slate-900">Ultimos mensajes enviados</p>
             </div>
+            {status.last_messages.length === 0 && (
+              <EmptyState art={BellArt} title="Aun no se han enviado mensajes" description="Cuando WhatsApp este conectado, aqui veras los ultimos recordatorios y confirmaciones enviados." />
+            )}
             <div className="divide-y divide-slate-100">
               {status.last_messages.map((message) => (
                 <div key={message.id} className="flex items-start gap-3 py-3">

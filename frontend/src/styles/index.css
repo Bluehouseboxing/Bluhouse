@@ -21,11 +21,17 @@
   --muted: #55608a; /* 6,2:1 sobre blanco (AA) */
   --line: #dfe4f2;
 
-  /* Vendas: las cuatro tiras de color de las manos de los alumnos, firma grafica del club (igual que la web). */
+  /* Vendas: los colores de las vendas de los alumnos; solo los usan las ilustraciones de marca (illustrations.tsx). */
   --venda-1: #0053cc;
   --venda-2: #2c8a4b;
   --venda-3: #ff6fb0;
   --venda-4: #6c3df0;
+
+  /* Profundidad y degradados de marca (una sola definicion para toda la app). */
+  --grad-brand: linear-gradient(135deg, #0053cc 0%, #019eff 100%);
+  --grad-navy: linear-gradient(160deg, #0e1264 0%, #0b1a7a 55%, #070a2a 100%);
+  --shadow-card: 0 1px 2px rgb(14 18 100 / 0.05), 0 12px 32px -16px rgb(14 18 100 / 0.22);
+  --shadow-card-hover: 0 2px 4px rgb(14 18 100 / 0.06), 0 20px 40px -16px rgb(0 83 204 / 0.35);
 }
 
 :focus-visible {
@@ -64,13 +70,23 @@ body {
 
 @layer components {
   .input {
-    @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--brand-primary)] focus:outline-none;
+    @apply w-full rounded-lg border border-[var(--line)] bg-white px-3.5 py-2.5 text-sm text-[var(--ink)] shadow-[inset_0_1px_2px_rgba(14,18,100,0.04)] transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400 focus:border-[var(--brand-primary)] focus:shadow-[0_0_0_4px_rgba(1,158,255,0.18)] focus:outline-none;
+  }
+
+  /* Botones: el principal con degradado de marca y sombra de color; el secundario en contorno suave. */
+  .btn-brand {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold text-white transition-[transform,filter,box-shadow] duration-150 hover:-translate-y-px hover:brightness-110 active:translate-y-0 active:scale-[0.98] disabled:opacity-60;
+    background-image: var(--grad-brand);
+    box-shadow: 0 10px 22px -10px rgb(0 83 204 / 0.65);
+  }
+  .btn-outline {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-[var(--line)] bg-white px-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--brand-primary)] hover:bg-[rgba(0,83,204,0.06)] hover:text-[var(--brand-primary)];
   }
 
   /** Tarjeta clicable: leve elevacion + translado al hover, para dar affordance
       visual sin depender de Framer Motion (usado en cards que navegan o abren modales). */
   .card-interactive {
-    @apply cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md;
+    @apply cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)];
   }
 }
 
@@ -93,28 +109,24 @@ body {
 
 /* ---------- Lenguaje grafico del club (compartido con la web publica) ---------- */
 
-.vendas {
-  height: 4px;
-  background: linear-gradient(90deg, var(--venda-1) 0 25%, var(--venda-2) 25% 50%, var(--venda-3) 50% 75%, var(--venda-4) 75% 100%);
-}
-
-/* Titulo de pagina: tipografia de cartel + una venda corta como subrayado. Un solo lugar para toda la app. */
+/* Titulo de pagina: tipografia de la marca + un subrayado corto en degradado azul. Un solo lugar para toda la app. */
 .page-title {
   font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   font-size: 1.875rem;
   line-height: 1.1;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.015em;
   color: var(--ink);
   text-wrap: balance;
 }
 .page-title::after {
   content: '';
   display: block;
-  width: 2.75rem;
-  height: 4px;
+  width: 2.5rem;
+  height: 3px;
   margin-top: 0.5rem;
-  background: linear-gradient(90deg, var(--venda-1) 0 25%, var(--venda-2) 25% 50%, var(--venda-3) 50% 75%, var(--venda-4) 75% 100%);
+  border-radius: 999px;
+  background-image: var(--grad-brand);
 }
 
 /* Etiqueta pequena en mayusculas sobre una seccion o KPI. */
@@ -136,4 +148,103 @@ body {
 /* Piso de la sede: lineas blancas sobre fondo oscuro (motivo de la escalera de agilidad). */
 .ladder-bg {
   background-image: repeating-linear-gradient(180deg, transparent 0 46px, rgba(255, 255, 255, 0.07) 46px 48px);
+}
+
+/* ---------- Movimiento (el bloque prefers-reduced-motion de arriba lo reduce a 0.01 ms) ---------- */
+
+/* Cifra que cuenta desde 0 al montarse. Sin animacion muestra el valor final (--to).
+   ponytail: @property + counter() es CSS puro (igual que en la web); en Firefox < 128 la cifra aparece fija. */
+@property --n {
+  syntax: '<integer>';
+  initial-value: 0;
+  inherits: false;
+}
+@keyframes count {
+  from {
+    --n: 0;
+  }
+  to {
+    --n: var(--to);
+  }
+}
+.count {
+  --n: var(--to);
+  counter-reset: n var(--n);
+  animation: count 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.count::before {
+  content: counter(n);
+}
+
+/* Las secciones de una pagina entran una tras otra (hasta 6). */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.stagger-in > * {
+  animation: rise-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.stagger-in > :nth-child(2) { --i: 1; }
+.stagger-in > :nth-child(3) { --i: 2; }
+.stagger-in > :nth-child(4) { --i: 3; }
+.stagger-in > :nth-child(5) { --i: 4; }
+.stagger-in > :nth-child(6) { --i: 5; }
+
+/* Barra lateral y cabecera movil: degradado navy profundo. */
+.sidebar-grad {
+  background-image: linear-gradient(180deg, #0c1148 0%, #070a2a 100%);
+}
+.nav-active-glow {
+  box-shadow: 0 10px 24px -10px rgb(1 158 255 / 0.65);
+}
+
+/* Barras y medidores que crecen al montarse. */
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.bar-grow {
+  transform-origin: bottom;
+  animation: bar-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+@keyframes fill-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.fill-x {
+  transform-origin: left;
+  animation: fill-x 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+}
+
+/* Piel de los botones primarios escritos en linea por las paginas (fondo primario + texto blanco):
+   pasan al degradado y la sombra de marca sin reescribir cada archivo. */
+button.bg-\[var\(--brand-primary\)\],
+a.bg-\[var\(--brand-primary\)\] {
+  background-image: var(--grad-brand);
+  box-shadow: 0 10px 22px -10px rgb(0 83 204 / 0.65);
+  transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+button.bg-\[var\(--brand-primary\)\]:hover:not(:disabled),
+a.bg-\[var\(--brand-primary\)\]:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+button.bg-\[var\(--brand-primary\)\]:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
 }

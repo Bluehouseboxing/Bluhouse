@@ -97,7 +97,7 @@ export default function StudentsPage() {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={handleExportCsv}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            className="btn-outline"
           >
             <FileDown strokeWidth={1.75} size={14} />
             Exportar CSV
@@ -105,7 +105,7 @@ export default function StudentsPage() {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={printReport}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            className="btn-outline"
           >
             <Printer strokeWidth={1.75} size={14} />
             Imprimir / PDF

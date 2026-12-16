@@ -89,13 +89,13 @@ export default function ScheduleComplianceBanner({ compliance, onPublished }: Sc
           return (
             <Card
               key={entry.program}
-              accentColor={isOverdue ? 'var(--risk-red)' : isUrgent ? 'var(--risk-yellow)' : 'var(--risk-green)'}
+             
               className={isOverdue ? 'risk-pulse' : ''}
             >
               <div className="mb-3 flex items-center gap-2.5">
                 <IconChip
                   icon={isPublished ? CheckCircle2 : isOverdue ? AlertTriangle : Clock3}
-                  color={isPublished ? 'green' : isOverdue ? 'red' : isUrgent ? 'amber' : 'slate'}
+                  color={isPublished ? 'green' : isOverdue ? 'red' : isUrgent ? 'amber' : 'blue'}
                   size="sm"
                 />
                 <p className="text-sm font-semibold text-slate-900">

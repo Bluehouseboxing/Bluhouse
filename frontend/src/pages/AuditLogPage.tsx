@@ -134,7 +134,7 @@ export default function AuditLogPage() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="page-title">Bitacora de auditoria</h1>
-          <p className="mt-0.5 text-sm text-slate-500">
+          <p className="mt-0.5 max-w-xl text-sm text-slate-500">
             Registro inmutable de quien hizo que, cuando y desde donde. Ninguna accion sensible (pagos, cierres,
             accesos) se puede borrar ni editar una vez queda registrada.
           </p>
@@ -143,7 +143,7 @@ export default function AuditLogPage() {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={handleExportCsv}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            className="btn-outline"
           >
             <FileDown strokeWidth={1.75} size={14} />
             Exportar CSV
@@ -151,7 +151,7 @@ export default function AuditLogPage() {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={printReport}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            className="btn-outline"
           >
             <Printer strokeWidth={1.75} size={14} />
             Imprimir / PDF
