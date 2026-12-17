@@ -50,6 +50,8 @@ export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encod
 )}`;
 export const INSTAGRAM_URL = `https://instagram.com/${SITE.instagram}`;
 
+export const FACEBOOK_URL = "https://www.facebook.com/p/Blue-House-Boxing-61551816871937/";
+
 export function waLink(message?: string) {
   const base = `https://wa.me/${SITE.whatsapp}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;

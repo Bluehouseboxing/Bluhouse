@@ -3,9 +3,9 @@ import { Archivo, Barlow_Condensed } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import FloatingSocial from "@/components/FloatingSocial";
 import JsonLd from "@/components/JsonLd";
-import { INSTAGRAM_URL, SITE, type Program } from "@/lib/site";
+import { FACEBOOK_URL, INSTAGRAM_URL, SITE, type Program } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog";
 
 // Titulares: Big Shoulders (rótulo industrial de cartelera). Texto: Archivo.
@@ -85,7 +85,7 @@ function buildGymJsonLd(programs: Program[]) {
   },
   areaServed: [{ "@type": "AdministrativeArea", name: "Engativá, Bogotá" }],
   openingHoursSpecification: OPENING_HOURS_LD,
-  sameAs: [INSTAGRAM_URL],
+  sameAs: [INSTAGRAM_URL, FACEBOOK_URL],
   founder: [
     { "@type": "Person", name: "Julián García" },
     { "@type": "Person", name: "Henry Acero" },
@@ -123,7 +123,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header />
         <main id="contenido" tabIndex={-1} className="outline-none">{children}</main>
         <Footer />
-        <aside aria-label="Contacto rápido"><FloatingWhatsApp /></aside>
+        <aside aria-label="Contacto rápido"><FloatingSocial /></aside>
         <JsonLd data={buildGymJsonLd(programs)} />
       </body>
     </html>
