@@ -4,7 +4,7 @@
 //    y veian la app vieja hasta limpiar cache).
 //  - Assets con hash de Vite (/assets/*): cache-first (son inmutables).
 //  - API y metodos distintos de GET: pasan de largo.
-const CACHE_NAME = 'bh-shell-v3'
+const CACHE_NAME = 'bh-shell-v4'
 const SHELL_ASSETS = ['/', '/manifest.json', '/favicon.svg']
 
 self.addEventListener('install', (event) => {
